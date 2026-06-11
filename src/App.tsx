@@ -4,6 +4,7 @@ import Hero from './components/Hero';
 import SkillCloud from './components/SkillCloud';
 import Services from './components/Services';
 import About from './components/About';
+import Experience from './components/Experience';
 import Projects from './components/Projects';
 import Footer from './components/Footer';
 import Navigation from './components/Navigation';
@@ -65,8 +66,28 @@ function App() {
 
     requestAnimationFrame(raf);
 
+    // Smooth scroll to anchor links using Lenis physics
+    const handleAnchorClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      // Find closest anchor in case children (like spans) were clicked
+      const anchor = target.closest('a');
+      if (!anchor) return;
+      
+      const href = anchor.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        const targetElement = document.querySelector(href);
+        if (targetElement) {
+          lenis.scrollTo(targetElement, { offset: -80 });
+        }
+      }
+    };
+
+    document.addEventListener('click', handleAnchorClick);
+
     return () => {
       lenis.destroy();
+      document.removeEventListener('click', handleAnchorClick);
     };
   }, []);
 
@@ -83,10 +104,11 @@ function App() {
 
       <main>
         <Hero />
+        <About />
+        <Experience />
         <SkillCloud />
         <Services />
         <Projects />
-        <About />
       </main>
 
       <Footer />

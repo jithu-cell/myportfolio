@@ -31,6 +31,10 @@ body {
   overflow-x: hidden;
 }
 
+body.no-scroll {
+  overflow: hidden !important;
+}
+
 /* Background Effects Container */
 .bg-effects {
   position: fixed;

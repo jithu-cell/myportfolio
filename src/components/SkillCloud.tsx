@@ -1,15 +1,100 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FaAws, FaMicrosoft, FaDocker, FaNetworkWired, FaCubes, FaPython } from 'react-icons/fa';
+import { FaAws, FaDocker, FaPython, FaGithub, FaLinux, FaUbuntu, FaNetworkWired, FaMicrosoft, FaTerminal, FaGoogle } from 'react-icons/fa';
+import { SiKubernetes, SiTerraform, SiJenkins, SiGrafana } from 'react-icons/si';
 import './SkillCloud.css';
 
 const skills = [
-  { name: 'AWS', icon: FaAws, color: '#FF9900', caption: 'Architecting scalable and secure cloud infrastructure.' },
-  { name: 'Azure', icon: FaMicrosoft, color: '#0089D6', caption: 'Deploying and managing virtual machines and services.' },
-  { name: 'Docker', icon: FaDocker, color: '#2496ED', caption: 'Containerizing applications for consistent environments.' },
-  { name: 'Kubernetes', icon: FaNetworkWired, color: '#326CE5', caption: 'Orchestrating containerized workloads at scale.' },
-  { name: 'Terraform', icon: FaCubes, color: '#7B42BC', caption: 'Infrastructure as Code (IaC) specialist.' },
-  { name: 'Python', icon: FaPython, color: '#3776AB', caption: 'Scripting for automation and security intelligence.' },
+  { 
+    name: 'AWS', 
+    icon: FaAws, 
+    color: '#FF9900', 
+    caption: 'AWS: Designing highly available architectures, utilizing ECS/EKS, VPC subnets, IAM security, S3 storage, and serverless compute pipelines.' 
+  },
+  { 
+    name: 'Microsoft Azure', 
+    icon: FaMicrosoft, 
+    color: '#0089D6', 
+    caption: 'Microsoft Azure: Managing cloud networks, VM scale sets, Resource Groups, Azure Active Directory, and container hosting solutions.' 
+  },
+  { 
+    name: 'Kubernetes', 
+    icon: SiKubernetes, 
+    color: '#326CE5', 
+    caption: 'Kubernetes: Managing scalable container orchestrations, writing declarative YAML manifests, configuring ingress, and setting up persistent volumes.' 
+  },
+  { 
+    name: 'Terraform', 
+    icon: SiTerraform, 
+    color: '#7B42BC', 
+    caption: 'Terraform: Writing declarative Infrastructure as Code (IaC), managing tfstate files, provisioning multi-cloud platforms, and modularizing environments.' 
+  },
+  { 
+    name: 'Docker', 
+    icon: FaDocker, 
+    color: '#2496ED', 
+    caption: 'Docker: Designing light-weight container images, configuring multi-stage Dockerfiles, and using Docker Compose to orchestrate local development setups.' 
+  },
+  { 
+    name: 'Linux', 
+    icon: FaLinux, 
+    color: '#FCC624', 
+    caption: 'Linux: System administration, directory structure navigation, package manager configurations, shell configurations, permissions, and systemd management.' 
+  },
+  { 
+    name: 'Ubuntu', 
+    icon: FaUbuntu, 
+    color: '#E95420', 
+    caption: 'Ubuntu Server: Setting up hosting environments, compiling dependencies, system updates, user authorization, and firewall hardening.' 
+  },
+  { 
+    name: 'Jenkins', 
+    icon: SiJenkins, 
+    color: '#D24939', 
+    caption: 'Jenkins: Creating pipeline scripts (Jenkinsfile), automating test suites, trigger webhooks, and orchestrating deployment stages.' 
+  },
+  { 
+    name: 'Grafana', 
+    icon: SiGrafana, 
+    color: '#F46800', 
+    caption: 'Grafana: Configuring Prometheus/Loki data sources, creating complex visualization panels, and setting up active alarm systems.' 
+  },
+  { 
+    name: 'GitHub', 
+    icon: FaGithub, 
+    color: '#FFFFFF', 
+    caption: 'GitHub & Actions: Setting up branch protection rules, managing pull request approvals, and writing custom CI/CD automation workflows.' 
+  },
+  { 
+    name: 'PowerShell', 
+    icon: FaTerminal, 
+    color: '#5391FE', 
+    caption: 'PowerShell Scripting: Automating administrative tasks, active directory queries, module imports, and system process scripting.' 
+  },
+  { 
+    name: 'Python', 
+    icon: FaPython, 
+    color: '#3776AB', 
+    caption: 'Python: Writing clean scripts, parsing data, building custom CLI utilities, doing automation scripting, and interacting with Cloud REST APIs.' 
+  },
+  { 
+    name: 'Networking', 
+    icon: FaNetworkWired, 
+    color: '#00F0FF', 
+    caption: 'Cloud Networking: Establishing VPC peering, Subnets, Internet Gateways, NAT Gateways, Route Tables, security groups, and DNS records.' 
+  },
+  { 
+    name: 'Google Workspace', 
+    icon: FaGoogle, 
+    color: '#EA4335', 
+    caption: 'Google Workspace Admin: Managing enterprise custom domains, SSO access policies, user accounts, shared drives, and security settings.' 
+  },
+  { 
+    name: 'Microsoft 365', 
+    icon: FaMicrosoft, 
+    color: '#EC6C24', 
+    caption: 'Microsoft 365: Configuring Entra ID integration, license provisioning, Exchange mailflow endpoints, and cloud compliance rules.' 
+  },
 ];
 
 const SkillCloud = () => {
@@ -28,7 +113,7 @@ const SkillCloud = () => {
         <div className="cloud-wrapper">
           {skills.map((skill, index) => {
             const Icon = skill.icon;
-            // Generate random starting positions for the float
+            // Generate random starting positions for the float to keep it organic
             const randomX = Math.random() * 40 - 20;
             const randomY = Math.random() * 40 - 20;
             const randomDelay = Math.random() * 2;

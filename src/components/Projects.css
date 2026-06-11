@@ -14,8 +14,8 @@
   display: flex;
   flex-direction: column;
   padding: 3rem 2rem;
-  text-decoration: none;
   position: relative;
+  box-sizing: border-box;
 }
 
 .project-id {
@@ -24,6 +24,12 @@
   right: 1.5rem;
   font-size: 0.8rem;
   opacity: 0.5;
+}
+
+.project-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .project-content h3 {
@@ -42,9 +48,64 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: auto;
+  margin-bottom: 1.5rem;
 }
 
 .tag {
   font-size: 0.8rem;
   opacity: 0.6;
+}
+
+/* Projects links and buttons styling */
+.project-links {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.proj-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.5px;
+}
+
+/* GitHub Button: Blends with background with translucent outline */
+.proj-btn.github-btn {
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+.proj-btn.github-btn:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
+}
+
+/* Video Button: Glowing Cyan accent matching design system */
+.proj-btn.video-btn {
+  background: rgba(0, 240, 255, 0.05) !important;
+  color: #00f0ff !important;
+  -webkit-text-fill-color: #00f0ff !important;
+  border: 1px solid rgba(0, 240, 255, 0.4) !important;
+}
+
+.proj-btn.video-btn:hover {
+  background: #00f0ff !important;
+  color: #0d0d12 !important;
+  -webkit-text-fill-color: #0d0d12 !important;
+  border-color: #00f0ff !important;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.45);
 }

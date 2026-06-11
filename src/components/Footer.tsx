@@ -1,8 +1,52 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
 import './Footer.css';
 
 const Footer = () => {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
+
+  const FORM_ACTION_URL = "https://docs.google.com/forms/u/0/d/e/1FAIpQLSe2TX1AY4-pei-K1n1ZHsy6jE073APsHmhRoknlxfVqRwoEzA/formResponse";
+  
+  // Field mappings from Google Form DOM
+  const NAME_ENTRY_ID = "entry.953264446";
+  const EMAIL_ENTRY_ID = "entry.12092174";
+  const MESSAGE_ENTRY_ID = "entry.1206682032";
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name || !email || !message) return;
+
+    setIsSubmitting(true);
+    setSubmitError(false);
+
+    const formData = new FormData();
+    formData.append(NAME_ENTRY_ID, name);
+    formData.append(EMAIL_ENTRY_ID, email);
+    formData.append(MESSAGE_ENTRY_ID, message);
+
+    try {
+      await fetch(FORM_ACTION_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: formData
+      });
+      
+      setIsSubmitting(false);
+      setIsSubmitted(true);
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch (err) {
+      console.error("Form submission error:", err);
+      setIsSubmitting(false);
+      setSubmitError(true);
+    }
+  };
+
   return (
     <footer 
       className="footer-section reveal-section" 
@@ -12,12 +56,66 @@ const Footer = () => {
         <h2 className="mono highlight" style={{ display: 'inline-block', marginBottom: '2rem' }}>
           &gt; Let's Work Together
         </h2>
-        <form className="contact-form">
-          <input type="text" placeholder="Name" className="mono" />
-          <input type="email" placeholder="Email" className="mono" />
-          <textarea placeholder="Message" rows={4} className="mono"></textarea>
-          <button type="button" className="mono highlight submit-btn">[SEND]</button>
-        </form>
+
+        {isSubmitted ? (
+          <div className="success-state mono">
+            <h3 className="highlight" style={{ marginBottom: '1rem' }}>&gt; TRANSMISSION SUCCESSFUL</h3>
+            <p style={{ marginBottom: '2rem', opacity: 0.8 }}>
+              Thank you! Your message has been logged and transmitted successfully. I will review it and get in touch with you shortly.
+            </p>
+            <button 
+              onClick={() => setIsSubmitted(false)} 
+              className="mono submit-btn"
+              style={{ margin: 0 }}
+            >
+              [SEND NEW MESSAGE]
+            </button>
+          </div>
+        ) : (
+          <form className="contact-form" onSubmit={handleSubmit}>
+            <input 
+              type="text" 
+              placeholder="Name" 
+              className="mono" 
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={isSubmitting}
+            />
+            <input 
+              type="email" 
+              placeholder="Email" 
+              className="mono" 
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={isSubmitting}
+            />
+            <textarea 
+              placeholder="Message" 
+              rows={4} 
+              className="mono"
+              required
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              disabled={isSubmitting}
+            ></textarea>
+            
+            {submitError && (
+              <p className="mono" style={{ color: '#ff003c', fontSize: '0.9rem' }}>
+                &gt; Error: Transmission failed. Please try again.
+              </p>
+            )}
+
+            <button 
+              type="submit" 
+              className="mono submit-btn" 
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? '[TRANSMITTING...]' : '[SEND]'}
+            </button>
+          </form>
+        )}
       </div>
 
       <div className="footer-bottom">

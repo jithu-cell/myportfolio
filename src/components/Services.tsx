@@ -1,23 +1,28 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Cloud, ShieldAlert, TerminalSquare } from 'lucide-react';
+import { Cpu, Server, Zap, Layers } from 'lucide-react';
 import './Services.css';
 
 const services = [
   {
-    title: "Cloud Infrastructure",
-    icon: <Cloud className="service-icon" />,
-    description: "Deployed and managed scalable virtual machines, storage, and networking on AWS and Microsoft Azure."
+    title: "DevOps & Automation",
+    icon: <Cpu className="service-icon" />,
+    description: "Streamline software delivery through CI/CD pipelines, Infrastructure as Code (Terraform), and automated deployment workflows that improve reliability and development speed."
   },
   {
-    title: "Server & Database Administration",
-    icon: <TerminalSquare className="service-icon" />,
-    description: "Configured and maintained Linux servers (Ubuntu, Kali) and MySQL databases."
+    title: "Application Deployment & Hosting",
+    icon: <Server className="service-icon" />,
+    description: "Deploy and manage websites, APIs, and cloud-native applications with SSL configuration, domain management, monitoring, and production-ready hosting environments."
   },
   {
-    title: "Security & Networking",
-    icon: <ShieldAlert className="service-icon" />,
-    description: "Implemented Firewalls, VLANs, VPNs, VPC, and Load Balancing to optimize resource utilization and security."
+    title: "Serverless Solutions",
+    icon: <Zap className="service-icon" />,
+    description: "Developing cost-effective serverless applications using AWS Lambda and Azure Functions for scalable cloud operations."
+  },
+  {
+    title: "Containerization & Kubernetes",
+    icon: <Layers className="service-icon" />,
+    description: "Containerize applications using Docker and deploy them with Kubernetes to ensure scalability, portability, high availability, and efficient resource utilization."
   }
 ];
 
