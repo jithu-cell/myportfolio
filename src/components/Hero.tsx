@@ -1,8 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useScroll } from 'framer-motion';
 import './Hero.css';
-
-const FRAME_COUNT = 313;
 
 const Hero = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -18,7 +16,6 @@ const Hero = () => {
     offset: ["start start", "end end"]
   });
 
-  // Combine both loader conditions
   const showLoader = !isLoaded || !minTimeElapsed;
 
   // Force scroll position reset to top on mount
@@ -41,7 +38,6 @@ const Hero = () => {
   // Force video play inside React hook to bypass browser autoplay restrictions
   useEffect(() => {
     if (showLoader && videoRef.current) {
-      // Set properties directly on DOM element to ensure consistency
       videoRef.current.defaultMuted = true;
       videoRef.current.muted = true;
       
@@ -61,7 +57,7 @@ const Hero = () => {
 
     const interval = setInterval(() => {
       const elapsed = Date.now() - startTime;
-      const progress = Math.min(Math.floor((elapsed / duration) * 100), 99); // max 99% until fully loaded
+      const progress = Math.min(Math.floor((elapsed / duration) * 100), 99);
       setLoadingProgress(progress);
 
       if (elapsed >= duration) {
@@ -73,11 +69,19 @@ const Hero = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Preload images
+  // Preload images (using only existing files to prevent 404 network warnings and speed up loads)
   useEffect(() => {
     let loadedCount = 0;
     const tempImages: HTMLImageElement[] = [];
     let resolved = false;
+
+    // Filter out missing frame ranges: 209-215, 222-228, 235-240
+    const validFrameNumbers: number[] = [];
+    for (let i = 1; i <= 313; i++) {
+      if (!(i >= 209 && i <= 215) && !(i >= 222 && i <= 228) && !(i >= 235 && i <= 240)) {
+        validFrameNumbers.push(i);
+      }
+    }
 
     const drawInitialFrame = (img: HTMLImageElement) => {
       const canvas = canvasRef.current;
@@ -102,36 +106,32 @@ const Hero = () => {
     const handleLoadComplete = () => {
       if (resolved) return;
       loadedCount++;
-      if (loadedCount >= FRAME_COUNT) {
+      if (loadedCount >= validFrameNumbers.length) {
         resolved = true;
         setIsLoaded(true);
       }
     };
 
-    const loadImage = (i: number) => {
+    validFrameNumbers.forEach((frameNum, index) => {
       const img = new Image();
-      const frameStr = i.toString().padStart(3, '0');
+      const frameStr = frameNum.toString().padStart(3, '0');
       img.src = `/images/herosection/ezgif-frame-${frameStr}.png`;
       
       img.onload = () => {
-        if (i === 1) {
+        if (index === 0) {
           drawInitialFrame(img);
         }
         handleLoadComplete();
       };
 
       img.onerror = () => {
-        // Safe fallback in case of frame gap
-        console.warn(`Frame ezgif-frame-${frameStr}.png failed to load. Skipping...`);
+        console.warn(`Frame ezgif-frame-${frameStr}.png failed to load.`);
         handleLoadComplete();
       };
 
-      tempImages[i - 1] = img;
-    };
+      tempImages[index] = img;
+    });
 
-    for (let i = 1; i <= FRAME_COUNT; i++) {
-      loadImage(i);
-    }
     setImages(tempImages);
 
     // Fail-safe force loader resolve after 1.5 seconds if frames are cached
@@ -180,30 +180,12 @@ const Hero = () => {
       if (images.length === 0 || !isLoaded) return;
       
       const frameIndex = Math.min(
-        FRAME_COUNT - 1,
-        Math.floor(latest * FRAME_COUNT)
+        images.length - 1,
+        Math.floor(latest * images.length)
       );
 
-      let img = null;
-      for (let j = frameIndex; j >= 0; j--) {
-        const candidate = images[j];
-        if (candidate && (candidate.naturalWidth || candidate.width)) {
-          img = candidate;
-          break;
-        }
-      }
-
-      if (!img) {
-        for (let j = frameIndex + 1; j < FRAME_COUNT; j++) {
-          const candidate = images[j];
-          if (candidate && (candidate.naturalWidth || candidate.width)) {
-            img = candidate;
-            break;
-          }
-        }
-      }
-
-      if (img) {
+      const img = images[frameIndex];
+      if (img && (img.naturalWidth || img.width)) {
         drawFrame(img);
       }
     });
@@ -212,20 +194,13 @@ const Hero = () => {
   // Adjust canvas size on resize
   useEffect(() => {
     const handleResize = () => {
-      if (images.length === FRAME_COUNT && isLoaded) {
+      if (images.length > 0 && isLoaded) {
         const frameIndex = Math.min(
-          FRAME_COUNT - 1,
-          Math.floor(scrollYProgress.get() * FRAME_COUNT)
+          images.length - 1,
+          Math.floor(scrollYProgress.get() * images.length)
         );
-        let img = null;
-        for (let j = frameIndex; j >= 0; j--) {
-          const candidate = images[j];
-          if (candidate && (candidate.naturalWidth || candidate.width)) {
-            img = candidate;
-            break;
-          }
-        }
-        if (img) {
+        const img = images[frameIndex];
+        if (img && (img.naturalWidth || img.width)) {
           drawFrame(img);
         }
       }

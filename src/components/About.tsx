@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import './About.css';
 
@@ -21,7 +21,7 @@ const itemVariants = {
     opacity: 1,
     transition: {
       duration: 0.8,
-      ease: [0.25, 1, 0.5, 1] // Custom quintic ease-out for ultra fluid motion
+      ease: [0.25, 1, 0.5, 1] as [number, number, number, number] // Custom quintic ease-out for ultra fluid motion
     }
   }
 };
@@ -30,7 +30,7 @@ const About = () => {
   const [isStoryOpen, setIsStoryOpen] = useState(false);
 
   // Lock body scroll when story portal is active to prevent background scrolling
-  React.useEffect(() => {
+  useEffect(() => {
     if (isStoryOpen) {
       document.body.classList.add('no-scroll');
     } else {
@@ -90,7 +90,7 @@ const About = () => {
             initial={{ clipPath: 'circle(0% at 50% 50%)' }}
             animate={{ clipPath: 'circle(150% at 50% 50%)' }}
             exit={{ clipPath: 'circle(0% at 50% 50%)' }}
-            transition={{ duration: 0.8, ease: [0.83, 0, 0.17, 1] }}
+            transition={{ duration: 0.8, ease: [0.83, 0, 0.17, 1] as [number, number, number, number] }}
           >
             {/* Scrollable Timeline Content Body with smooth entrance motion */}
             <div className="portal-scroll-body">

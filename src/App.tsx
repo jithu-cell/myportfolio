@@ -1,13 +1,17 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, Suspense, lazy } from 'react';
 import Lenis from 'lenis';
 import Hero from './components/Hero';
-import SkillCloud from './components/SkillCloud';
-import Services from './components/Services';
-import About from './components/About';
-import Experience from './components/Experience';
-import Projects from './components/Projects';
-import Footer from './components/Footer';
 import Navigation from './components/Navigation';
+
+// Lazy-load below-the-fold components to reduce initial JS bundle size and boost page performance
+const About = lazy(() => import('./components/About'));
+const Experience = lazy(() => import('./components/Experience'));
+const SkillCloud = lazy(() => import('./components/SkillCloud'));
+const Services = lazy(() => import('./components/Services'));
+const Projects = lazy(() => import('./components/Projects'));
+const Footer = lazy(() => import('./components/Footer'));
+
+const LoadingFallback = () => <div style={{ height: '25vh', background: 'transparent' }} />;
 
 function App() {
   const cursorGlowRef = useRef<HTMLDivElement>(null);
@@ -16,7 +20,6 @@ function App() {
     // Interactive Canvas / Background Effect (Mouse Glow)
     const moveGlow = (e: MouseEvent) => {
       if (cursorGlowRef.current) {
-        // Use requestAnimationFrame for smooth native performance
         cursorGlowRef.current.animate(
           { transform: `translate(${e.clientX - 300}px, ${e.clientY - 300}px)` },
           { duration: 1200, fill: "forwards", easing: "ease-out" }
@@ -27,36 +30,65 @@ function App() {
     return () => window.removeEventListener("mousemove", moveGlow);
   }, []);
 
-  // Intersection Observer for scroll reveals
+  // Highly robust Intersection Observer for scroll reveals (handles dynamic loads and browser compatibility)
   useEffect(() => {
     const observerOptions = {
       root: null,
-      rootMargin: '0px',
-      threshold: 0.15, // Trigger when 15% of the section is visible
+      rootMargin: '-30px 0px -30px 0px', // slight inset to guarantee visibility on reveal
+      threshold: 0.05,
     };
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          // If you want them to hide and reveal again when scrolling up/down, remove the unobserve
-          // For a premium portfolio, usually we want them to stay visible once revealed:
-          observer.unobserve(entry.target);
+    const setupObserver = () => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      const sections = document.querySelectorAll('.reveal-section');
+      sections.forEach(sec => {
+        if (!sec.classList.contains('is-visible')) {
+          observer.observe(sec);
         }
       });
-    }, observerOptions);
 
-    const sections = document.querySelectorAll('.reveal-section');
-    sections.forEach(sec => observer.observe(sec));
+      return observer;
+    };
 
-    return () => observer.disconnect();
+    let observer = setupObserver();
+
+    // Re-check elements periodically to handle dynamic chunk hydration and slow network load events
+    const recheckInterval = setInterval(() => {
+      const unrevealedSections = document.querySelectorAll('.reveal-section:not(.is-visible)');
+      if (unrevealedSections.length > 0) {
+        unrevealedSections.forEach(sec => observer.observe(sec));
+      } else {
+        clearInterval(recheckInterval);
+      }
+    }, 500);
+
+    const handleLoad = () => {
+      observer.disconnect();
+      observer = setupObserver();
+    };
+    window.addEventListener('load', handleLoad);
+
+    return () => {
+      observer.disconnect();
+      clearInterval(recheckInterval);
+      window.removeEventListener('load', handleLoad);
+    };
   }, []);
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.5, 
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), 
+      lerp: 0.05,
+      wheelMultiplier: 0.8,
       smoothWheel: true,
+      touchMultiplier: 2,
     });
 
     function raf(time: number) {
@@ -69,16 +101,15 @@ function App() {
     // Smooth scroll to anchor links using Lenis physics
     const handleAnchorClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      // Find closest anchor in case children (like spans) were clicked
       const anchor = target.closest('a');
-      if (!anchor) return;
-      
-      const href = anchor.getAttribute('href');
-      if (href && href.startsWith('#')) {
-        e.preventDefault();
-        const targetElement = document.querySelector(href);
-        if (targetElement) {
-          lenis.scrollTo(targetElement, { offset: -80 });
+      if (anchor) {
+        const href = anchor.getAttribute('href');
+        if (href && href.startsWith('#')) {
+          e.preventDefault();
+          const targetElement = document.querySelector(href) as HTMLElement | null;
+          if (targetElement) {
+            lenis.scrollTo(targetElement, { offset: -80 });
+          }
         }
       }
     };
@@ -104,14 +135,26 @@ function App() {
 
       <main>
         <Hero />
-        <About />
-        <Experience />
-        <SkillCloud />
-        <Services />
-        <Projects />
+        <Suspense fallback={<LoadingFallback />}>
+          <About />
+        </Suspense>
+        <Suspense fallback={<LoadingFallback />}>
+          <Experience />
+        </Suspense>
+        <Suspense fallback={<LoadingFallback />}>
+          <SkillCloud />
+        </Suspense>
+        <Suspense fallback={<LoadingFallback />}>
+          <Services />
+        </Suspense>
+        <Suspense fallback={<LoadingFallback />}>
+          <Projects />
+        </Suspense>
       </main>
 
-      <Footer />
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
     </>
   );
 }

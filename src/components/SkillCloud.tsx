@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaAws, FaDocker, FaPython, FaGithub, FaLinux, FaUbuntu, FaNetworkWired, FaMicrosoft, FaTerminal, FaGoogle } from 'react-icons/fa';
 import { SiKubernetes, SiTerraform, SiJenkins, SiGrafana } from 'react-icons/si';
@@ -111,7 +111,7 @@ const SkillCloud = () => {
       
       <div className="skill-cloud-container reveal-child" style={{ transitionDelay: '0.25s' }}>
         <div className="cloud-wrapper">
-          {skills.map((skill, index) => {
+          {skills.map((skill) => {
             const Icon = skill.icon;
             // Generate random starting positions for the float to keep it organic
             const randomX = Math.random() * 40 - 20;
@@ -138,7 +138,7 @@ const SkillCloud = () => {
                   y: 0,
                   x: 0,
                   scale: 1.1,
-                  transition: { duration: 0.4, ease: [0.83, 0, 0.17, 1] }
+                  transition: { duration: 0.4, ease: [0.83, 0, 0.17, 1] as [number, number, number, number] }
                 }}
               >
                 <div className="skill-icon glass-card">
