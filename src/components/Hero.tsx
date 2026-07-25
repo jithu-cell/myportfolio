@@ -174,21 +174,33 @@ const Hero = () => {
        centerShift_x, centerShift_y, imgWidth * ratio, imgHeight * ratio);
   };
 
-  // Render canvas frame tied to scroll progress
+  // Render canvas frame tied to scroll progress (rAF-throttled to prevent frame stacking)
   useEffect(() => {
-    return scrollYProgress.on("change", (latest) => {
-      if (images.length === 0 || !isLoaded) return;
-      
-      const frameIndex = Math.min(
-        images.length - 1,
-        Math.floor(latest * images.length)
-      );
+    let rafId: number | null = null;
 
-      const img = images[frameIndex];
-      if (img && (img.naturalWidth || img.width)) {
-        drawFrame(img);
-      }
+    const unsubscribe = scrollYProgress.on("change", (latest) => {
+      if (images.length === 0 || !isLoaded) return;
+
+      if (rafId !== null) return; // skip if a draw is already scheduled
+
+      rafId = requestAnimationFrame(() => {
+        const frameIndex = Math.min(
+          images.length - 1,
+          Math.floor(latest * images.length)
+        );
+
+        const img = images[frameIndex];
+        if (img && (img.naturalWidth || img.width)) {
+          drawFrame(img);
+        }
+        rafId = null;
+      });
     });
+
+    return () => {
+      unsubscribe();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [scrollYProgress, images, isLoaded]);
 
   // Adjust canvas size on resize

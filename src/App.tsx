@@ -30,63 +30,61 @@ function App() {
     return () => window.removeEventListener("mousemove", moveGlow);
   }, []);
 
-  // Highly robust Intersection Observer for scroll reveals (handles dynamic loads and browser compatibility)
+  // Robust scroll-reveal: IntersectionObserver + MutationObserver to catch lazy-loaded chunks
   useEffect(() => {
-    const observerOptions = {
-      root: null,
-      rootMargin: '-30px 0px -30px 0px', // slight inset to guarantee visibility on reveal
-      threshold: 0.05,
-    };
-
-    const setupObserver = () => {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, observerOptions);
-
-      const sections = document.querySelectorAll('.reveal-section');
-      sections.forEach(sec => {
-        if (!sec.classList.contains('is-visible')) {
-          observer.observe(sec);
+    const intersectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          intersectionObserver.unobserve(entry.target);
         }
       });
+    }, {
+      root: null,
+      rootMargin: '0px 0px -20px 0px',
+      threshold: 0.01,
+    });
 
-      return observer;
+    // Observe all currently present reveal sections
+    const observeAll = () => {
+      document.querySelectorAll('.reveal-section:not(.is-visible)').forEach(sec => {
+        intersectionObserver.observe(sec);
+      });
     };
 
-    let observer = setupObserver();
+    observeAll();
 
-    // Re-check elements periodically to handle dynamic chunk hydration and slow network load events
-    const recheckInterval = setInterval(() => {
-      const unrevealedSections = document.querySelectorAll('.reveal-section:not(.is-visible)');
-      if (unrevealedSections.length > 0) {
-        unrevealedSections.forEach(sec => observer.observe(sec));
-      } else {
-        clearInterval(recheckInterval);
+    // Use MutationObserver to instantly detect when lazy-loaded components mount new .reveal-section elements
+    const mutationObserver = new MutationObserver((mutations) => {
+      let hasNewSections = false;
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (node instanceof HTMLElement) {
+            if (node.classList?.contains('reveal-section') || node.querySelector?.('.reveal-section')) {
+              hasNewSections = true;
+              break;
+            }
+          }
+        }
+        if (hasNewSections) break;
       }
-    }, 500);
+      if (hasNewSections) {
+        observeAll();
+      }
+    });
 
-    const handleLoad = () => {
-      observer.disconnect();
-      observer = setupObserver();
-    };
-    window.addEventListener('load', handleLoad);
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
 
     return () => {
-      observer.disconnect();
-      clearInterval(recheckInterval);
-      window.removeEventListener('load', handleLoad);
+      intersectionObserver.disconnect();
+      mutationObserver.disconnect();
     };
   }, []);
 
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.05,
-      wheelMultiplier: 0.8,
+      lerp: 0.12,
+      wheelMultiplier: 1.0,
       smoothWheel: true,
       touchMultiplier: 2,
     });

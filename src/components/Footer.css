@@ -31,59 +31,131 @@
   border-color: var(--text-main);
 }
 
-.submit-btn {
+/* Animated Send Button */
+.animated-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 36px;
+  border: 4px solid;
+  border-color: transparent;
+  font-size: 16px;
+  background-color: inherit;
+  border-radius: 100px;
+  font-weight: 600;
+  color: greenyellow;
+  box-shadow: 0 0 0 2px greenyellow;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+  margin-top: 1.5rem;
   align-self: flex-start;
-  padding: 1.2rem 3rem;
-  background: linear-gradient(90deg, rgba(0, 240, 255, 0.05), rgba(255, 0, 60, 0.05));
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  color: var(--text-main);
-  font-weight: 700;
   font-family: var(--font-mono);
   letter-spacing: 2px;
-  cursor: pointer;
-  margin-top: 1.5rem;
-  border-radius: 8px;
-  position: relative;
-  overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 }
 
-.submit-btn::before {
-  content: '';
+.animated-button svg {
   position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.2), transparent);
-  transition: all 0.6s ease;
+  width: 24px;
+  fill: greenyellow;
+  z-index: 9;
+  transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.submit-btn:hover::before {
-  left: 100%;
+.animated-button .arr-1 {
+  right: 16px;
 }
 
-.submit-btn:hover {
-  border-color: rgba(255, 0, 60, 0.8);
-  background: linear-gradient(90deg, #00f0ff, #ff003c);
-  color: #0d0d12;
-  box-shadow: 0 0 25px rgba(0, 240, 255, 0.45), 
-              0 0 50px rgba(255, 0, 60, 0.25);
-  transform: translateY(-3px);
+.animated-button .arr-2 {
+  left: -25%;
 }
 
-.submit-btn:active {
-  transform: translateY(-1px);
+.animated-button .circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  background-color: greenyellow;
+  border-radius: 50%;
+  opacity: 0;
+  transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.submit-btn:disabled {
-  background: rgba(255, 255, 255, 0.03) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-  color: rgba(255, 255, 255, 0.2) !important;
+.animated-button .text {
+  position: relative;
+  z-index: 1;
+  transform: translateX(-12px);
+  transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.animated-button:hover {
+  box-shadow: 0 0 0 12px transparent;
+  color: #212121;
+  border-radius: 12px;
+}
+
+.animated-button:hover .arr-1 {
+  right: -25%;
+}
+
+.animated-button:hover .arr-2 {
+  left: 16px;
+}
+
+.animated-button:hover .text {
+  transform: translateX(12px);
+}
+
+.animated-button:hover svg {
+  fill: #212121;
+}
+
+.animated-button:active {
+  scale: 0.95;
+  box-shadow: 0 0 0 4px greenyellow;
+}
+
+.animated-button:hover .circle {
+  width: 220px;
+  height: 220px;
+  opacity: 1;
+}
+
+.animated-button:disabled {
+  opacity: 0.3;
   cursor: not-allowed;
-  box-shadow: none !important;
-  transform: none !important;
+  box-shadow: 0 0 0 2px rgba(173, 255, 47, 0.3);
+}
+
+.animated-button:disabled:hover {
+  color: greenyellow;
+  border-radius: 100px;
+  box-shadow: 0 0 0 2px rgba(173, 255, 47, 0.3);
+}
+
+.animated-button:disabled:hover .circle {
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+}
+
+.animated-button:disabled:hover svg {
+  fill: greenyellow;
+}
+
+.animated-button:disabled:hover .arr-1 {
+  right: 16px;
+}
+
+.animated-button:disabled:hover .arr-2 {
+  left: -25%;
+}
+
+.animated-button:disabled:hover .text {
+  transform: translateX(-12px);
 }
 
 .footer-bottom {
