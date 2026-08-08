@@ -1,96 +1,185 @@
-.experience-container {
-  max-width: 900px;
+/* ---- THE CHRONICLES CSS ---- */
+.chronicles-section {
+  position: relative;
+  background-color: #000000;
+  color: #F4F4F5;
+  padding: 10rem 5%;
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.chronicles-header {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(3rem, 8vw, 8rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  margin-bottom: 8rem;
+  line-height: 1;
+  text-align: left;
+}
+
+.timeline-container {
+  position: relative;
+  max-width: 1200px;
   margin: 0 auto;
-}
-
-.experience-card {
-  padding: 3rem;
-  border: 1px solid rgba(0, 240, 255, 0.15) !important;
-  box-shadow: 0 0 25px rgba(0, 240, 255, 0.05);
-}
-
-.experience-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 2rem;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.exp-title-group {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.exp-icon-wrapper {
-  background: rgba(0, 240, 255, 0.1);
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  padding: 0.8rem;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #00f0ff;
-}
-
-.exp-icon {
-  width: 24px;
-  height: 24px;
-}
-
-.exp-role {
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-.exp-company {
-  font-size: 1.1rem;
-  color: var(--text-muted);
-  font-weight: 500;
-  margin-top: 0.2rem;
-}
-
-.exp-date {
-  font-size: 0.95rem;
-  font-weight: bold;
-  letter-spacing: 1px;
-}
-
-.exp-bullet-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 25vh; /* Massive spacing between cards for scroll tracking */
 }
 
-.exp-bullet-list li {
-  font-size: 1rem;
-  line-height: 1.8;
-  opacity: 0.85;
-  color: var(--text-main);
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
+/* Pipeline Track */
+.pipeline-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 20px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  z-index: 1;
 }
 
-.bullet-cyan {
-  color: #00f0ff;
-  font-weight: bold;
-  flex-shrink: 0;
+.pipeline-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #DFFF00;
+  transform-origin: top center;
+  box-shadow: 0 0 15px #DFFF00, 0 0 30px #DFFF00;
+  will-change: transform;
+}
+
+/* 3D Perspective Wrapper */
+.card-perspective-wrapper {
+  perspective: 1200px;
+  position: relative;
+  padding-left: 100px; /* Space for the pipeline */
+  z-index: 5;
+}
+
+/* Timeline Card */
+.timeline-card {
+  position: relative;
+  background: transparent;
+  transform-style: preserve-3d;
+  will-change: transform, opacity, filter;
+}
+
+.node-pulse {
+  position: absolute;
+  left: -86px; /* padding-left - half width */
+  top: 2rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #111;
+  border: 2px solid #333;
+  z-index: 10;
+  transition: all 0.3s ease;
+  will-change: background-color, border-color, box-shadow, transform;
+}
+
+.node-pulse.active {
+  background: #DFFF00;
+  border-color: #DFFF00;
+  box-shadow: 0 0 20px #DFFF00, 0 0 40px #DFFF00;
+  transform: scale(1.3);
+}
+
+/* Background Number */
+.card-bg-number {
+  position: absolute;
+  top: -60px;
+  right: -20px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15rem;
+  font-weight: 900;
+  line-height: 0.8;
+  color: rgba(255, 255, 255, 0.03);
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  transition: color 0.5s ease;
+}
+.card-bg-number.active {
+  color: rgba(223, 255, 0, 0.08);
+}
+
+/* Card Content */
+.card-content {
+  position: relative;
+  padding: 3rem;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(10, 10, 10, 0.5);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+/* Liquid Neon Hover Gradient */
+.hover-glow-layer {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  background: radial-gradient(circle 300px at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(223, 255, 0, 0.1) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 0;
+}
+.timeline-card:hover .hover-glow-layer {
+  opacity: 1;
+}
+
+.card-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.card-company {
+  font-size: 1.25rem;
+  color: #a1a1aa;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.card-date {
+  display: inline-block;
+  background: #DFFF00;
+  color: #000;
+  padding: 0.4rem 1rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.card-desc {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: #d4d4d8;
+  position: relative;
+  z-index: 2;
+}
+.card-desc p {
+  margin-bottom: 0.5rem;
 }
 
 @media (max-width: 768px) {
-  .experience-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .exp-date {
-    margin-left: 0;
-    margin-top: 0.5rem;
-  }
+  .chronicles-header { font-size: 12vw; margin-bottom: 4rem; }
+  .card-perspective-wrapper { padding-left: 50px; }
+  .pipeline-track { left: 10px; }
+  .node-pulse { left: -47px; }
+  .card-content { padding: 2rem; }
+  .card-title { font-size: 1.8rem; }
+  .card-bg-number { font-size: 8rem; top: -20px; right: 0; }
 }

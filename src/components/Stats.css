@@ -1,0 +1,79 @@
+/* ---- Stats Section ---- */
+.stats-section {
+  padding: 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border-top: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+  max-width: 95vw;
+  margin: 0 auto;
+}
+
+.stat-cell {
+  background: var(--bg);
+  padding: 4rem 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stat-num {
+  font-size: clamp(4rem, 10vw, 8rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: var(--fg);
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+}
+
+/* ---- Full-bleed Marquee ---- */
+.stats-marquee-band {
+  background: var(--bg);
+  padding: 3rem 0;
+  border-bottom: 2px solid var(--border);
+  margin-top: 4rem;
+}
+
+.marquee-text {
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  color: var(--muted);
+  padding: 0 1rem;
+}
+
+.marquee-star {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  color: var(--accent);
+  padding: 0 1rem;
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stat-cell {
+    padding: 2.5rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

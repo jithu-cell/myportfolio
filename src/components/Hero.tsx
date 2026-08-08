@@ -1,259 +1,311 @@
-import { useEffect, useRef, useState } from 'react';
-import { useScroll } from 'framer-motion';
+import { useEffect, useRef, useState, useLayoutEffect, useMemo } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './Hero.css';
 
-const Hero = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [images, setImages] = useState<HTMLImageElement[]>([]);
-  const [loadingProgress, setLoadingProgress] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
+gsap.registerPlugin(ScrollTrigger);
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"]
+// --- Scramble Text Component ---
+const ScrambleText = ({ text }: { text: string }) => {
+  const [displayText, setDisplayText] = useState(text);
+  const chars = "!<>-_\\/[]{}—=+*^?#________";
+  
+  const scramble = () => {
+    let iteration = 0;
+    const interval = setInterval(() => {
+      setDisplayText(text.split("").map((_, index) => {
+        if (index < iteration) return text[index];
+        return chars[Math.floor(Math.random() * chars.length)];
+      }).join(""));
+      
+      if (iteration >= text.length) clearInterval(interval);
+      iteration += 1 / 3;
+    }, 30);
+  };
+  
+  return <span onMouseEnter={scramble} className="scramble-span">{displayText}</span>;
+};
+
+// --- Award-Winning WebGL Background ---
+// CyberWave: A sliding dynamic topographic wireframe mesh
+const CyberWave = ({ scrollData }: { scrollData: React.MutableRefObject<{ progress: number }> }) => {
+  const mesh = useRef<THREE.Mesh>(null);
+  
+  useFrame((state) => {
+    if (!mesh.current) return;
+    const time = state.clock.getElapsedTime();
+    const scroll = scrollData.current.progress;
+    
+    const geom = mesh.current.geometry as THREE.PlaneGeometry;
+    const posAttr = geom.attributes.position;
+    
+    // Faster time factor for continuous sliding
+    const slideTime = time * 2.5; 
+    
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const y = posAttr.getY(i);
+      
+      // Dynamic topographic noise wave
+      // As scroll increases, flatten the wave (order from chaos)
+      const amplitude = THREE.MathUtils.lerp(2, 0, scroll);
+      
+      const z = Math.sin(x * 0.3 + slideTime) * Math.cos(y * 0.3 + slideTime * 0.8) * amplitude;
+      posAttr.setZ(i, z);
+    }
+    posAttr.needsUpdate = true;
+    
+    // Warp the mesh based on mouse position
+    const targetRotX = -Math.PI / 2.5 + state.pointer.y * 0.2;
+    const targetRotY = state.pointer.x * 0.2;
+    
+    mesh.current.rotation.x = THREE.MathUtils.lerp(mesh.current.rotation.x, targetRotX, 0.05);
+    mesh.current.rotation.y = THREE.MathUtils.lerp(mesh.current.rotation.y, targetRotY, 0.05);
   });
 
-  const showLoader = !isLoaded || !minTimeElapsed;
+  return (
+    <mesh ref={mesh} position={[0, -2, -5]}>
+      <planeGeometry args={[60, 60, 80, 80]} />
+      <meshBasicMaterial 
+        color="#DFFF00" 
+        wireframe={true}
+        transparent={true}
+        opacity={0.25}
+      />
+    </mesh>
+  );
+};
 
-  // Force scroll position reset to top on mount
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  // Guarantee page scroll is locked when loading
-  useEffect(() => {
-    if (showLoader) {
-      document.body.classList.add('no-scroll');
-    } else {
-      document.body.classList.remove('no-scroll');
+// DataParticles: Floating ambient digital particles
+const DataParticles = ({ scrollData }: { scrollData: React.MutableRefObject<{ progress: number }> }) => {
+  const points = useRef<THREE.Points>(null);
+  const count = 700;
+  
+  const positions = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 60;
+      pos[i * 3 + 1] = Math.random() * 20 - 5;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 40;
     }
-    return () => {
-      document.body.classList.remove('no-scroll');
-    };
-  }, [showLoader]);
+    return pos;
+  }, [count]);
 
-  // Force video play inside React hook to bypass browser autoplay restrictions
-  useEffect(() => {
-    if (showLoader && videoRef.current) {
-      videoRef.current.defaultMuted = true;
-      videoRef.current.muted = true;
-      
-      const playPromise = videoRef.current.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(err => {
-          console.warn("Autoplay was prevented by browser security policy. Retrying play...", err);
-        });
-      }
-    }
-  }, [showLoader]);
-
-  // Enforce 3-second minimum loading duration with smooth progress increment
-  useEffect(() => {
-    const startTime = Date.now();
-    const duration = 3000; // 3 seconds
-
-    const interval = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(Math.floor((elapsed / duration) * 100), 99);
-      setLoadingProgress(progress);
-
-      if (elapsed >= duration) {
-        setMinTimeElapsed(true);
-        clearInterval(interval);
-      }
-    }, 30);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  // Preload images (using only existing files to prevent 404 network warnings and speed up loads)
-  useEffect(() => {
-    let loadedCount = 0;
-    const tempImages: HTMLImageElement[] = [];
-    let resolved = false;
-
-    // Filter out missing frame ranges: 209-215, 222-228, 235-240
-    const validFrameNumbers: number[] = [];
-    for (let i = 1; i <= 313; i++) {
-      if (!(i >= 209 && i <= 215) && !(i >= 222 && i <= 228) && !(i >= 235 && i <= 240)) {
-        validFrameNumbers.push(i);
-      }
-    }
-
-    const drawInitialFrame = (img: HTMLImageElement) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const imgWidth = img.naturalWidth || img.width;
-      const imgHeight = img.naturalHeight || img.height;
-      
-      if (ctx && imgWidth && imgHeight) {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const hRatio = canvas.width / imgWidth;
-        const vRatio = canvas.height / imgHeight;
-        const ratio = Math.max(hRatio, vRatio);
-        const centerShift_x = (canvas.width - imgWidth * ratio) / 2;
-        const centerShift_y = (canvas.height - imgHeight * ratio) / 2;
-        ctx.drawImage(img, 0, 0, imgWidth, imgHeight,
-          centerShift_x, centerShift_y, imgWidth * ratio, imgHeight * ratio);
-      }
-    };
-
-    const handleLoadComplete = () => {
-      if (resolved) return;
-      loadedCount++;
-      if (loadedCount >= validFrameNumbers.length) {
-        resolved = true;
-        setIsLoaded(true);
-      }
-    };
-
-    validFrameNumbers.forEach((frameNum, index) => {
-      const img = new Image();
-      const frameStr = frameNum.toString().padStart(3, '0');
-      img.src = `/images/herosection/ezgif-frame-${frameStr}.png`;
-      
-      img.onload = () => {
-        if (index === 0) {
-          drawInitialFrame(img);
-        }
-        handleLoadComplete();
-      };
-
-      img.onerror = () => {
-        console.warn(`Frame ezgif-frame-${frameStr}.png failed to load.`);
-        handleLoadComplete();
-      };
-
-      tempImages[index] = img;
-    });
-
-    setImages(tempImages);
-
-    // Fail-safe force loader resolve after 1.5 seconds if frames are cached
-    const forceLoadTimeout = setTimeout(() => {
-      if (!resolved) {
-        resolved = true;
-        setIsLoaded(true);
-        if (tempImages[0]) {
-          drawInitialFrame(tempImages[0]);
-        }
-      }
-    }, 1500);
-
-    return () => clearTimeout(forceLoadTimeout);
-  }, []);
-
-  const drawFrame = (img: HTMLImageElement) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const imgWidth = img.naturalWidth || img.width;
-    const imgHeight = img.naturalHeight || img.height;
-    if (!imgWidth || !imgHeight) return;
-
-    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-
-    const hRatio = canvas.width / imgWidth;
-    const vRatio = canvas.height / imgHeight;
-    const ratio = Math.max(hRatio, vRatio);
-    const centerShift_x = (canvas.width - imgWidth * ratio) / 2;
-    const centerShift_y = (canvas.height - imgHeight * ratio) / 2;
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, imgWidth, imgHeight,
-       centerShift_x, centerShift_y, imgWidth * ratio, imgHeight * ratio);
-  };
-
-  // Render canvas frame tied to scroll progress (rAF-throttled to prevent frame stacking)
-  useEffect(() => {
-    let rafId: number | null = null;
-
-    const unsubscribe = scrollYProgress.on("change", (latest) => {
-      if (images.length === 0 || !isLoaded) return;
-
-      if (rafId !== null) return; // skip if a draw is already scheduled
-
-      rafId = requestAnimationFrame(() => {
-        const frameIndex = Math.min(
-          images.length - 1,
-          Math.floor(latest * images.length)
-        );
-
-        const img = images[frameIndex];
-        if (img && (img.naturalWidth || img.width)) {
-          drawFrame(img);
-        }
-        rafId = null;
-      });
-    });
-
-    return () => {
-      unsubscribe();
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, [scrollYProgress, images, isLoaded]);
-
-  // Adjust canvas size on resize
-  useEffect(() => {
-    const handleResize = () => {
-      if (images.length > 0 && isLoaded) {
-        const frameIndex = Math.min(
-          images.length - 1,
-          Math.floor(scrollYProgress.get() * images.length)
-        );
-        const img = images[frameIndex];
-        if (img && (img.naturalWidth || img.width)) {
-          drawFrame(img);
-        }
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [images, isLoaded, scrollYProgress]);
-
-  // Complete progress bar when fully loaded
-  const displayProgress = !isLoaded ? loadingProgress : 100;
+  useFrame((state) => {
+    if (!points.current) return;
+    const time = state.clock.getElapsedTime();
+    const scroll = scrollData.current.progress;
+    
+    points.current.rotation.y = time * 0.05;
+    points.current.rotation.x = time * 0.02;
+    
+    // Explode outward and fade out on scroll
+    points.current.scale.x = THREE.MathUtils.lerp(1, 5, scroll);
+    points.current.scale.y = THREE.MathUtils.lerp(1, 5, scroll);
+    points.current.scale.z = THREE.MathUtils.lerp(1, 5, scroll);
+    (points.current.material as THREE.PointsMaterial).opacity = THREE.MathUtils.lerp(0.8, 0, scroll);
+  });
 
   return (
-    <div ref={containerRef} className="hero-scroll-container" id="home">
-      <div className="hero-sticky">
-        <canvas ref={canvasRef} className="hero-canvas"></canvas>
-        <div className="canvas-gradient-overlay"></div>
+    <points ref={points}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial size={0.06} color="#ffffff" transparent opacity={0.8} />
+    </points>
+  );
+};
 
-        {/* Loading overlay with background video */}
-        {showLoader && (
-          <div className="hero-loader">
-            <video 
-              ref={videoRef}
-              className="loader-video"
-              src="/video/loading_page_video.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-            />
-            <div className="loader-video-overlay"></div>
-            
-            <div className="loader-box glass-card">
-              <div className="loader-title mono highlight">&gt; INITIATING 3D SYSTEM</div>
-              <div className="loader-bar-bg">
-                <div className="loader-bar-fill" style={{ width: `${displayProgress}%` }}></div>
-              </div>
-              <div className="loader-percentage mono">{displayProgress}% LOADED</div>
-            </div>
+
+// --- Main Hero Component ---
+const Hero = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // GSAP Refs
+  const textNameRef = useRef<HTMLSpanElement>(null);
+  const textCloudRef = useRef<HTMLSpanElement>(null);
+  const textEngineerRef = useRef<HTMLSpanElement>(null);
+  const photoRef = useRef<HTMLImageElement>(null);
+  const subtitleRef = useRef<HTMLDivElement>(null);
+  const scrollData = useRef({ progress: 0 });
+
+  // Loader states
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
+  const showLoader = !isLoaded || !minTimeElapsed;
+
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+
+  useEffect(() => {
+    if (showLoader) document.body.classList.add('no-scroll');
+    else document.body.classList.remove('no-scroll');
+    return () => { document.body.classList.remove('no-scroll'); };
+  }, [showLoader]);
+
+  useEffect(() => {
+    if (showLoader && videoRef.current) {
+      const v = videoRef.current;
+      v.defaultMuted = true;
+      v.muted = true;
+      v.playsInline = true;
+      const attemptPlay = () => {
+        const p = v.play();
+        if (p !== undefined) p.catch(() => {});
+      };
+      attemptPlay();
+      v.addEventListener('canplay', attemptPlay);
+      v.addEventListener('loadeddata', attemptPlay);
+      return () => {
+        v.removeEventListener('canplay', attemptPlay);
+        v.removeEventListener('loadeddata', attemptPlay);
+      };
+    }
+  }, [showLoader]);
+
+  useEffect(() => {
+    const start = Date.now();
+    const dur = 3000;
+    const iv = setInterval(() => {
+      const elapsed = Date.now() - start;
+      if (elapsed >= dur) { setMinTimeElapsed(true); clearInterval(iv); }
+    }, 30);
+    const t = setTimeout(() => setIsLoaded(true), 2000);
+    return () => { clearInterval(iv); clearTimeout(t); };
+  }, []);
+
+  // GSAP 4K Explode Animation
+  useLayoutEffect(() => {
+    if (showLoader) return;
+    
+    let ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: scrollRef.current,
+          start: "top top",
+          end: "+=300%", // 3 viewports of scrolling
+          scrub: 1,
+          pin: true,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            scrollData.current.progress = self.progress;
+          }
+        }
+      });
+      
+      // Set initial state for elegant photo reveal
+      gsap.set(photoRef.current, {
+        xPercent: -50,
+        yPercent: -50,
+        scale: 0.75,
+        y: 100,
+        clipPath: "inset(0% 50% 0% 50%)",
+        opacity: 0
+      });
+      
+      // Set initial state for crazy subtitle fade-in
+      gsap.set(subtitleRef.current, {
+        opacity: 0,
+        y: 50,
+        scale: 0.5,
+        filter: "blur(10px)"
+      });
+
+      // Explode the typography left/right/left
+      tl.to(textNameRef.current, { x: "-100vw", opacity: 0, ease: "power2.inOut" }, 0)
+        .to(textCloudRef.current, { x: "100vw", opacity: 0, ease: "power2.inOut" }, 0)
+        .to(textEngineerRef.current, { x: "-100vw", opacity: 0, ease: "power2.inOut" }, 0)
+        // Image pop-up (between 10% and 60% of timeline duration)
+        .to(photoRef.current, {
+          scale: 1,
+          y: 0,
+          clipPath: "inset(0% 0% 0% 0%)",
+          opacity: 1,
+          ease: "power4.out"
+        }, 0.1)
+        // Crazy Subtitle Fade-In
+        .to(subtitleRef.current, {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          filter: "blur(0px)",
+          ease: "back.out(2.5)" // Extreme elastic pop
+        }, 0.15); // Slightly offset from photo for impact
+        
+    }, containerRef);
+    
+    return () => ctx.revert();
+  }, [showLoader]);
+
+  return (
+    <div id="home" className="brutalist-hero-wrapper" ref={containerRef}>
+      
+      {!showLoader && (
+        <div className="gsap-scroll-container" ref={scrollRef}>
+          
+          {/* Layer 0: WebGL Dynamic Flow Background */}
+          <div className="webgl-bg-layer">
+            <Canvas camera={{ position: [0, 0, 15], fov: 60 }}>
+              <CyberWave scrollData={scrollData} />
+              <DataParticles scrollData={scrollData} />
+            </Canvas>
           </div>
-        )}
-      </div>
+          
+
+          
+          {/* Layer 1: Exploding Typography */}
+          <div className="hero-content-layer">
+            
+            <div className="hero-massive-text">
+              <span className="huge-text fill-text split-left" ref={textNameRef}>
+                JITHU SAJI
+              </span>
+              <span className="huge-text stroke-text split-right" ref={textCloudRef}>
+                CLOUD + DEVOPS
+              </span>
+              <span className="huge-text fill-text split-left text-lime" ref={textEngineerRef}>
+                ENGINEER
+              </span>
+            </div>
+
+            <img 
+              ref={photoRef} 
+              src="/images/herosection/jithu%20linkidin%20image.jpeg" 
+              alt="Jithu Saji" 
+              className="hero-elegant-photo" 
+            />
+
+            <div className="hero-subtitle" ref={subtitleRef}>
+              I'm a DevOps & Cloud Engineer passionate about <ScrambleText text="AUTOMATION" />.
+            </div>
+            
+          </div>
+        </div>
+      )}
+
+      {/* Legacy Perfect Loader */}
+      {showLoader && (
+        <div className="hero-loader">
+          <video
+            ref={videoRef}
+            className="loader-video"
+            src="/video/loading_page_video.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            onLoadedData={(e) => {
+              e.currentTarget.muted = true;
+              e.currentTarget.play().catch(() => {});
+            }}
+          />
+          <div className="loader-darken" />
+        </div>
+      )}
     </div>
   );
 };

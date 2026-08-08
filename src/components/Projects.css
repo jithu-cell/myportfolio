@@ -1,111 +1,165 @@
-.projects-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-}
-
-@media (min-width: 768px) {
-  .projects-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.project-card {
-  display: flex;
-  flex-direction: column;
-  padding: 3rem 2rem;
+.tunnel-section {
   position: relative;
-  box-sizing: border-box;
+  width: 100%;
+  height: 400vh; /* 4 projects * 100vh */
+  background: var(--bg);
 }
 
-.project-id {
+.tunnel-sticky-view {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  background: #DFFF00;
+  overflow: hidden;
+  perspective: 1200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tunnel-section-title {
   position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
-  font-size: 0.8rem;
-  opacity: 0.5;
+  top: 2rem;
+  left: 2rem;
+  font-size: clamp(3rem, 10vw, 8rem);
+  font-weight: 800;
+  color: #000;
+  mix-blend-mode: overlay;
+  z-index: 50;
+  pointer-events: none;
+  letter-spacing: -0.05em;
+  margin: 0;
+  line-height: 1;
 }
 
-.project-content {
+.wireframe-container {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.tunnel-cards-container {
+  position: relative;
+  width: 90%;
+  max-width: 800px;
+  height: 60vh;
+  max-height: 600px;
+  perspective: 1500px;
+  transform-style: preserve-3d;
+  z-index: 10;
+}
+
+.tunnel-card {
+  position: absolute;
+  inset: 0;
+  background: #111;
+  color: #fff;
+  padding: 3rem;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  justify-content: center;
+  gap: 1.5rem;
+  border-radius: 20px;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.project-content h3 {
-  font-size: 1.8rem;
-  margin-bottom: 1rem;
+.tunnel-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  will-change: transform;
 }
 
-.project-content p {
-  font-size: 0.9rem;
-  opacity: 0.8;
-  margin-bottom: 2rem;
+.tunnel-num {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #DFFF00;
+  letter-spacing: 0.1em;
 }
 
-.project-tags {
+.tunnel-title {
+  font-size: clamp(1.8rem, 4vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.tunnel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  will-change: transform;
+}
+
+.tunnel-desc {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.7);
+  max-width: 600px;
+  margin: 0;
+}
+
+.tunnel-tech {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: auto;
-  margin-bottom: 1.5rem;
+  gap: 0.8rem;
 }
 
-.tag {
-  font-size: 0.8rem;
-  opacity: 0.6;
+.tech-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #DFFF00;
+  border: 1px solid rgba(223, 255, 0, 0.3);
+  padding: 0.4rem 1rem;
+  border-radius: 100px;
+  letter-spacing: 0.05em;
+  background: rgba(223, 255, 0, 0.05);
 }
 
-/* Projects links and buttons styling */
-.project-links {
+.tunnel-links {
   display: flex;
   gap: 1rem;
-  flex-wrap: wrap;
   margin-top: 1rem;
 }
 
-.proj-btn {
+.tunnel-btn {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #000;
+  background: #DFFF00;
+  padding: 0.8rem 2rem;
+  border-radius: 100px;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: transform 0.3s ease, background 0.3s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-decoration: none;
-  padding: 0.6rem 1.2rem;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 0.5px;
 }
 
-/* GitHub Button: Blends with background with translucent outline */
-.proj-btn.github-btn {
-  background: rgba(255, 255, 255, 0.03) !important;
-  color: rgba(255, 255, 255, 0.8) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.8) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+.tunnel-btn:hover {
+  transform: scale(1.05);
+  background: #fff;
 }
 
-.proj-btn.github-btn:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
-}
-
-/* Video Button: Glowing Cyan accent matching design system */
-.proj-btn.video-btn {
-  background: rgba(0, 240, 255, 0.05) !important;
-  color: #00f0ff !important;
-  -webkit-text-fill-color: #00f0ff !important;
-  border: 1px solid rgba(0, 240, 255, 0.4) !important;
-}
-
-.proj-btn.video-btn:hover {
-  background: #00f0ff !important;
-  color: #0d0d12 !important;
-  -webkit-text-fill-color: #0d0d12 !important;
-  border-color: #00f0ff !important;
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.45);
+@media (max-width: 768px) {
+  .tunnel-cards-container {
+    height: 70vh;
+  }
+  
+  .tunnel-card {
+    padding: 2rem;
+  }
 }
