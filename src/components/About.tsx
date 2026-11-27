@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Experience from './Experience';
 import './About.css';
 
 const About = () => {
   const [isStoryOpen, setIsStoryOpen] = useState(false);
+  const closeStory = useCallback(() => setIsStoryOpen(false), []);
 
   useEffect(() => {
     if (isStoryOpen) document.body.classList.add('no-scroll');
@@ -44,7 +46,7 @@ const About = () => {
             </button>
             
             <a
-              href="https://drive.google.com/file/d/16RZLgS3mAw-ZtpDEpf38C0uscIOYfhe6/view?usp=sharing"
+              href="https://drive.google.com/file/d/1PBT472y8O0wqa9U3V9Sqlkro8_BwVQtO/view?usp=sharing"
               target="_blank" rel="noreferrer"
               className="animated-button"
             >
@@ -61,36 +63,23 @@ const About = () => {
         </div>
       </div>
 
-      <AnimatePresence>
-        {isStoryOpen && (
-          <motion.div
-            className="story-portal"
-            initial={{ clipPath: 'circle(0% at 50% 50%)' }}
-            animate={{ clipPath: 'circle(150% at 50% 50%)' }}
-            exit={{ clipPath: 'circle(0% at 50% 50%)' }}
-            transition={{ duration: 0.8, ease: [0.83, 0, 0.17, 1] as [number, number, number, number] }}
-          >
-            <div className="portal-scroll-body" id="story-portal-scroll" data-lenis-prevent="true">
-              <div id="story-portal-content">
-                {/* The Legendary GSAP Experience Pipeline Component nested perfectly here */}
-                <Experience />
-
-                <motion.div 
-                  className="portal-back-container" 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5, duration: 0.5 }}
-                  style={{ position: 'relative', zIndex: 100, display: 'flex', justifyContent: 'center', paddingBottom: '4rem' }}
-                >
-                  <button className="btn-primary" onClick={() => setIsStoryOpen(false)}>
-                    ← GO BACK
-                  </button>
-                </motion.div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Portalled to <body>: the section's reveal transform would otherwise trap position:fixed */}
+      {createPortal(
+        <AnimatePresence>
+          {isStoryOpen && (
+            <motion.div
+              className="story-portal"
+              initial={{ y: '100%' }}
+              animate={{ y: '0%' }}
+              exit={{ y: '100%' }}
+              transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] as [number, number, number, number] }}
+            >
+              <Experience onClose={closeStory} />
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </section>
   );
 };

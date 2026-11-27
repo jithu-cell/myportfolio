@@ -165,6 +165,20 @@
 }
 
 @media (max-width: 768px) {
+  .gsap-scroll-container { height: 100svh; }
+  .hero-massive-text { gap: 0.4rem; }
+  /* Sized so the widest line ("CLOUD + DEVOPS") fits a phone screen */
   .huge-text { font-size: 15vw; }
+  .stroke-text { font-size: 10.5vw; -webkit-text-stroke: 1.5px #f4f4f5; }
   .split-right { margin-left: 0; }
+  .hero-elegant-photo {
+    width: min(300px, 72vw);
+    height: min(400px, 52svh);
+  }
+  .hero-subtitle {
+    bottom: 4.5rem;
+    padding: 0 1.5rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
 }

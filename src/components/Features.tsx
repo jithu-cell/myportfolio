@@ -36,7 +36,7 @@ const Features = () => {
             <div 
               key={i} 
               className="feature-card-wrapper" 
-              style={{ top: `calc(8rem + ${i * 1.5}rem)` }}
+              style={{ top: `calc(8rem + ${i * 1.5}rem)`, ['--stack-i' as string]: i }}
             >
               <div className="feature-card group">
                 <div className="feature-header">

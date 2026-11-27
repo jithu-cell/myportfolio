@@ -93,8 +93,59 @@
   display: inline-block;
 }
 
+/* ---- Mobile: tappable grid instead of floating orbs ---- */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.skill-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 84px;
+  padding: 0.75rem 0.25rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted-fg);
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.15s ease;
+}
+
+.skill-chip span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-chip:active {
+  transform: scale(0.96);
+}
+
+.skill-chip.is-active {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.06);
+}
+
 @media (max-width: 768px) {
   .skills-canvas {
     height: 55vh;
+  }
+  .skill-readout {
+    margin-top: 1.25rem;
+    padding: 0.85rem 1rem;
+    font-size: 0.92rem;
+    min-height: 5.5rem;
   }
 }

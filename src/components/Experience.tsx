@@ -1,262 +1,223 @@
-import type { MouseEvent } from 'react';
-import { useRef, useLayoutEffect, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import Lenis from 'lenis';
 import './Experience.css';
 
-gsap.registerPlugin(ScrollTrigger);
+const RESUME_URL = 'https://drive.google.com/file/d/1PBT472y8O0wqa9U3V9Sqlkro8_BwVQtO/view?usp=sharing';
 
-// ... ScrambleText Component omitted for brevity, keeping it exactly the same
-const ScrambleText = ({ text, active }: { text: string; active: boolean }) => {
-  const [displayText, setDisplayText] = useState("00");
-  const chars = "0123456789!@#$%^&*()";
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  useLayoutEffect(() => {
-    if (active) {
-      let iteration = 0;
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      
-      intervalRef.current = setInterval(() => {
-        setDisplayText(text.split("").map((_, index) => {
-          if (index < iteration) return text[index];
-          return chars[Math.floor(Math.random() * chars.length)];
-        }).join(""));
-        
-        if (iteration >= text.length) clearInterval(intervalRef.current!);
-        iteration += 1 / 3;
-      }, 50);
-    } else {
-      setDisplayText(text);
-    }
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [active, text]);
-
-  return <>{displayText}</>;
-};
-
-const timelineData = [
+const chapters = [
   {
-    id: "01",
-    role: "CLOUD INTERN",
-    company: "FEBNO TECHNOLOGIES",
-    date: "01/2026 — 04/2026",
-    desc: [
-      "Deployed multi-tier applications, managed AWS storage clusters, and implemented Azure virtual networking schemas under enterprise-grade SLA targets."
-    ]
+    numeral: 'I',
+    kind: 'Experience',
+    role: 'Cloud Intern',
+    company: 'Febno Technologies',
+    date: 'Jan — Apr 2026',
+    notes: [
+      'Deployed multi-tier applications, managed AWS storage clusters, and implemented Azure virtual networking schemas under enterprise-grade SLA targets.',
+    ],
   },
   {
-    id: "02",
-    role: "SKILL DIPLOMA IN CLOUD COMPUTING",
-    company: "TECHNO DOT ACADEMY OF R&D&I",
-    date: "10/2025 — 04/2026",
-    desc: [
-      "Advanced training in server administration, Docker deployments, Kubernetes cluster scaling, and infrastructure automating scripts."
-    ]
+    numeral: 'II',
+    kind: 'Training',
+    role: 'Skill Diploma in Cloud Computing',
+    company: 'Techno Dot Academy of R&D&I',
+    date: 'Oct 2025 — Apr 2026',
+    notes: [
+      'Advanced training in server administration, Docker deployments, Kubernetes cluster scaling, and infrastructure automating scripts.',
+    ],
   },
   {
-    id: "03",
-    role: "BCA GRADUATE",
-    company: "BENGALURU CITY UNIVERSITY",
-    date: "2022 — 2025",
-    desc: [
-      "Acquired core foundations in cloud paradigms, computational logic, object-oriented python structures, and relational database queries."
-    ]
+    numeral: 'III',
+    kind: 'Education',
+    role: 'Bachelor of Computer Applications',
+    company: 'Bengaluru City University',
+    date: '2022 — 2025',
+    notes: [
+      'Acquired core foundations in cloud paradigms, computational logic, object-oriented python structures, and relational database queries.',
+    ],
   },
   {
-    id: "04",
-    role: "CERTIFICATIONS",
-    company: "INFOSEC & FORAGE",
-    date: "2024",
-    desc: [
-      "• Advanced Python Security — INFOSEC",
-      "• Enterprise Cloud Cybersecurity Simulation — FORAGE"
-    ]
-  }
+    numeral: 'IV',
+    kind: 'Certifications',
+    role: 'Certifications',
+    company: 'Infosec & Forage',
+    date: '2024',
+    list: [
+      { title: 'Advanced Python Security', by: 'Infosec' },
+      { title: 'Enterprise Cloud Cybersecurity Simulation', by: 'Forage' },
+    ],
+  },
 ];
 
-const Experience = () => {
-  const containerRef = useRef<HTMLElement>(null);
-  const pipelineGlowRef = useRef<HTMLDivElement>(null);
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
-  const [activeNodes, setActiveNodes] = useState<boolean[]>(new Array(timelineData.length).fill(false));
+const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
-  useLayoutEffect(() => {
-    const scroller = document.getElementById("story-portal-scroll");
-    const content = document.getElementById("story-portal-content");
-    if (!scroller || !content) return;
+type ExperienceProps = { onClose: () => void };
 
-    const isMobile = window.innerWidth <= 900;
-    let lenis: Lenis | null = null;
-    let rafId: number;
+const Experience = ({ onClose }: ExperienceProps) => {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
 
-    if (!isMobile) {
-      // Initialize dedicated Lenis smooth scroll for the modal (Desktop only)
-      lenis = new Lenis({
-        wrapper: scroller,
-        content: content,
-        lerp: 0.06, // Lower lerp creates a much heavier, buttery momentum curve
-        wheelMultiplier: 0.9, // Slightly slower scroll speed for better control
-        smoothWheel: true,
-      });
+  // Buttery smooth scrolling inside the panel. Wheel and trackpad get eased;
+  // touch keeps the phone's native momentum, which already feels smooth.
+  useEffect(() => {
+    if (reduce || !scrollRef.current || !pageRef.current) return;
 
-      function raf(time: number) {
-        lenis?.raf(time);
-        ScrollTrigger.update();
-        rafId = requestAnimationFrame(raf);
-      }
-      rafId = requestAnimationFrame(raf);
+    const lenis = new Lenis({
+      wrapper: scrollRef.current,
+      content: pageRef.current,
+      lerp: 0.085,
+      wheelMultiplier: 0.95,
+      smoothWheel: true,
+    });
 
-      // Sync Lenis with GSAP ScrollTrigger
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add((time) => { lenis?.raf(time * 1000) });
-      gsap.ticker.lagSmoothing(0);
-    }
+    let rafId = requestAnimationFrame(function loop(time) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(loop);
+    });
 
-    let ctx = gsap.context(() => {
-      
-      // 1. Pipeline Glow Animation
-      gsap.fromTo(pipelineGlowRef.current, 
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            scroller: scroller,
-            start: "top 50%", // start glowing when header reaches middle
-            end: "bottom 80%", // finish glowing when bottom of container reaches 80%
-            scrub: true,
-          }
-        }
-      );
-
-      // 2. Depth of Field & Active Window Card Reveals
-      cardsRef.current.forEach((card, i) => {
-        if (!card) return;
-        
-        // Setup initial blurred, offset state (folded back)
-        gsap.set(card, { opacity: 0.25, filter: "blur(10px)", x: 30, rotateX: -15, scale: 0.95 });
-        
-        ScrollTrigger.create({
-          trigger: card,
-          scroller: scroller,
-          start: "top 70%", // Card enters lower-middle viewport
-          end: "bottom 30%", // Card leaves upper-middle viewport
-          onEnter: () => activateCard(card, i),
-          onLeave: () => deactivateCard(card, i, 1),
-          onEnterBack: () => activateCard(card, i),
-          onLeaveBack: () => deactivateCard(card, i, -1)
-        });
-      });
-      
-    }, containerRef);
-    
     return () => {
-      ctx.revert();
-      lenis?.destroy();
-      if (rafId !== undefined) cancelAnimationFrame(rafId);
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
     };
-  }, []);
+  }, [reduce]);
 
-  const activateCard = (card: HTMLDivElement, i: number) => {
-    // using custom cubic-bezier string which GSAP natively parses!
-    gsap.to(card, { opacity: 1, filter: "blur(0px)", x: 0, rotateX: 0, scale: 1, duration: 0.8, ease: "cubic-bezier(0.16, 1, 0.3, 1)" });
-    setActiveNodes(prev => {
-      const next = [...prev];
-      next[i] = true;
-      return next;
-    });
-  };
-  
-  const deactivateCard = (card: HTMLDivElement, i: number, direction: number) => {
-    // direction 1 = scrolling down (card goes above viewport)
-    // direction -1 = scrolling up (card goes below viewport)
-    gsap.to(card, { opacity: 0.4, filter: "blur(5px)", rotateX: direction * 15, scale: 0.95, duration: 0.8, ease: "power2.out" });
-    setActiveNodes(prev => {
-      const next = [...prev];
-      next[i] = false;
-      return next;
-    });
-  };
+  // Escape closes the story; focus starts on the close control for keyboard users
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>, index: number) => {
-    const card = cardsRef.current[index];
-    if (!card) return;
-    
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    // 3D Tilt calculation
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    const rotateX = ((y - centerY) / centerY) * -5; // Subtle 5 deg tilt
-    const rotateY = ((x - centerX) / centerX) * 5;
-    
-    // Apply GSAP tilt overriding ScrollTrigger's base rotateX temporarily
-    gsap.to(card, { rotateX, rotateY, duration: 0.3, ease: "power2.out", overwrite: "auto" });
-    
-    // Liquid neon radial gradient mapping
-    card.style.setProperty('--mouse-x', `${x}px`);
-    card.style.setProperty('--mouse-y', `${y}px`);
-  };
+  // Gentle rise-in as each block scrolls into view inside the panel
+  const rise = (delay = 0) => ({
+    initial: reduce ? false : { opacity: 0, y: 28 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: '0px 0px -8% 0px' },
+    transition: { duration: 0.9, ease: EASE, delay },
+  });
 
-  const handleMouseLeave = (index: number) => {
-    const card = cardsRef.current[index];
-    if (!card) return;
-    
-    // Reset tilt, but maintain opacity/scale state based on if it's active
-    // If it's active, rotateX should be 0. We'll just reset to 0. 
-    gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.5, ease: "power2.out", overwrite: "auto" });
-  };
+  const rule = (delay = 0) => ({
+    initial: reduce ? false : { scaleX: 0 },
+    whileInView: { scaleX: 1 },
+    viewport: { once: true },
+    transition: { duration: 1.2, ease: EASE, delay },
+  });
 
   return (
-    <section className="chronicles-section" id="experience" ref={containerRef}>
-      <h2 className="chronicles-header">
-        THE CHRONICLES<span className="accent-dot" style={{ color: '#DFFF00' }}>.</span>
-      </h2>
+    <div className="story" role="dialog" aria-modal="true" aria-labelledby="story-title">
+      {/* Running head */}
+      <header className="story-runhead">
+        <span className="story-runhead__left">Jithu Saji — A Profile</span>
+        <span className="story-runhead__mid">Vol. I · Cloud &amp; DevOps</span>
+        <button ref={closeRef} type="button" className="story-close" onClick={onClose}>
+          <span>Close</span>
+          <span className="story-close__x" aria-hidden="true">×</span>
+        </button>
+      </header>
 
-      <div className="timeline-container">
-        {/* The Cybernetic Pipeline */}
-        <div className="pipeline-track">
-          <div className="pipeline-glow" ref={pipelineGlowRef}></div>
-        </div>
+      {/* data-lenis-prevent keeps the page's own smooth scroll from also moving behind the panel */}
+      <div className="story-scroll" ref={scrollRef} data-lenis-prevent="true">
+        <article className="story-page" ref={pageRef}>
+          {/* Masthead */}
+          <section className="story-masthead">
+            <motion.p className="story-kicker" {...rise(0.35)}>
+              <span>No. 01</span>
+              <span className="story-kicker__dot" aria-hidden="true" />
+              <span>Notes on a career in the cloud</span>
+            </motion.p>
+            <motion.h1 id="story-title" className="story-title" {...rise(0.45)}>
+              My <em>Story</em>
+            </motion.h1>
+            <motion.div className="story-rule story-rule--double" {...rule(0.6)} />
+          </section>
 
-        {timelineData.map((item, i) => (
-          <div className="card-perspective-wrapper" key={item.id}>
-            {/* The SVG Pulse Node */}
-            <div className={`node-pulse ${activeNodes[i] ? 'active' : ''}`} id={`node-${i}`}></div>
-            
-            <div 
-              className="timeline-card" 
-              ref={el => { cardsRef.current[i] = el; }}
-              onMouseMove={(e) => handleMouseMove(e, i)}
-              onMouseLeave={() => handleMouseLeave(i)}
-            >
-              {/* Background Number */}
-              <div className={`card-bg-number ${activeNodes[i] ? 'active' : ''}`}>
-                <ScrambleText text={item.id} active={activeNodes[i]} />
+          {/* Opening spread */}
+          <section className="story-opening">
+            <motion.figure className="story-figure" {...rise(0.55)}>
+              <div className="story-figure__frame">
+                <img src="/images/herosection/jithu%20linkidin%20image.jpeg" alt="Portrait of Jithu Saji" loading="lazy" />
               </div>
+              <figcaption>
+                <span>Fig. 1</span> Jithu Saji, Cloud &amp; DevOps Engineer — Kannur, India.
+              </figcaption>
+            </motion.figure>
 
-              {/* Foreground Content */}
-              <div className="card-content">
-                <div className="hover-glow-layer"></div>
-                <h3 className="card-title">{item.role}</h3>
-                <p className="card-company">{item.company}</p>
-                <div className="card-date">{item.date}</div>
-                <div className="card-desc">
-                  {item.desc.map((p, idx) => (
-                    <p key={idx}>{p}</p>
-                  ))}
-                </div>
-              </div>
+            <div className="story-lede">
+              <motion.p className="story-dropcap" {...rise(0.65)}>
+                With experience gained through cloud projects and industry internship exposure, I have worked on
+                deploying cloud-native applications, managing virtualized environments, automating infrastructure,
+                and developing AI-powered solutions on Azure and AWS.
+              </motion.p>
+              <motion.p {...rise(0.75)}>
+                My technical expertise includes Linux administration, Docker, Kubernetes, Python, cloud networking,
+                and CI/CD automation.
+              </motion.p>
+              <motion.blockquote className="story-quote" {...rise(0.85)}>
+                <p>“I am committed to continuous learning and enjoy solving complex technical challenges.”</p>
+              </motion.blockquote>
             </div>
-          </div>
-        ))}
+          </section>
+
+          {/* Chapters */}
+          <section className="story-chapters" aria-label="Career chapters">
+            <motion.div className="story-section-head" {...rise()}>
+              <h2>The Chapters</h2>
+              <span>{chapters.length} entries · 2022 — 2026</span>
+            </motion.div>
+            <motion.div className="story-rule" {...rule()} />
+
+            <ol className="story-ledger">
+              {chapters.map((c) => (
+                <motion.li key={c.numeral} className="story-entry" {...rise()}>
+                  <div className="story-entry__meta">
+                    <span className="story-entry__numeral">{c.numeral}.</span>
+                    <span className="story-entry__date">{c.date}</span>
+                    <span className="story-entry__kind">{c.kind}</span>
+                  </div>
+
+                  <div className="story-entry__head">
+                    <h3>{c.role}</h3>
+                    <p className="story-entry__company">{c.company}</p>
+                  </div>
+
+                  <div className="story-entry__body">
+                    {c.notes?.map((n) => <p key={n}>{n}</p>)}
+                    {c.list && (
+                      <ul className="story-certs">
+                        {c.list.map((item) => (
+                          <li key={item.title}>
+                            <span className="story-certs__title">{item.title}</span>
+                            <span className="story-certs__leader" aria-hidden="true" />
+                            <span className="story-certs__by">{item.by}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </motion.li>
+              ))}
+            </ol>
+          </section>
+
+          {/* Colophon */}
+          <motion.footer className="story-colophon" {...rise()}>
+            <span className="story-fin">Fin.</span>
+            <p>To be continued — the next chapter is still being written.</p>
+            <div className="story-actions">
+              <button type="button" className="story-btn story-btn--ghost" onClick={onClose}>
+                <span aria-hidden="true">←</span> Back to the site
+              </button>
+              <a className="story-btn story-btn--solid" href={RESUME_URL} target="_blank" rel="noreferrer">
+                Read the résumé <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </motion.footer>
+        </article>
       </div>
-    </section>
+    </div>
   );
 };
 

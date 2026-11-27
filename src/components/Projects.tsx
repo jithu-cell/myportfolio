@@ -1,5 +1,6 @@
 import { useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
+import { useIsMobile } from '../hooks/useIsMobile';
 import './Projects.css';
 
 const projects = [
@@ -75,24 +76,31 @@ const WireframeBackground = () => {
   );
 };
 
-const ProjectCard = ({ project, index, progress, total }: any) => {
+const ProjectCard = ({ project, index, progress, total, isMobile }: any) => {
   // p = 0 means current focus. p = -1 is next in queue. p = 1 is flown past.
   const p = useTransform(progress, (v: number) => (v - index / total) * total);
 
-  const scale = useTransform(p, [-2, -1, 0, 1], [0.2, 0.6, 1, 3.5]);
-  const opacity = useTransform(p, [-2, -1, 0, 0.6, 1], [0, 0.3, 1, 1, 0]);
+  // Phones get a gentler fly-past so the outgoing card doesn't fill the screen with giant text
+  // On phones the last card stays put instead of flying away, so the section never ends on an empty screen
+  const holdLast = isMobile && index === total - 1;
+  const scale = useTransform(p, [-2, -1, 0, 1], isMobile ? [0.4, 0.8, 1, holdLast ? 1 : 1.6] : [0.2, 0.6, 1, 3.5]);
+  const opacity = useTransform(
+    p,
+    isMobile ? [-2, -1, 0, 0.3, 1] : [-2, -1, 0, 0.6, 1],
+    isMobile ? [0, 0.25, 1, holdLast ? 1 : 0, holdLast ? 1 : 0] : [0, 0.3, 1, 1, 0]
+  );
   const blurValue = useTransform(p, [-2, -1, 0, 1], [20, 10, 0, 0]);
   const filter = useTransform(blurValue, v => `blur(${v}px)`);
   
   // Disable clicks if not actively in front
-  const display = useTransform(p, v => (v > -1.5 && v < 1) ? 'flex' : 'none');
-  const pointerEvents = useTransform(p, v => (v > -0.2 && v < 0.2) ? 'auto' : 'none');
+  const display = useTransform(p, v => (v > -1.5 && (v < 1 || holdLast)) ? 'flex' : 'none');
+  const pointerEvents = useTransform(p, v => (v > -0.2 && (v < 0.2 || holdLast)) ? 'auto' : 'none');
   
   const zIndex = total - index;
 
   // Parallax inner elements
-  const titleScale = useTransform(p, [0, 1], [1, 1.4]);
-  const bodyY = useTransform(p, [0, 1], [0, 100]);
+  const titleScale = useTransform(p, [0, 1], [1, isMobile ? (holdLast ? 1 : 1.1) : 1.4]);
+  const bodyY = useTransform(p, [0, 1], [0, isMobile ? (holdLast ? 0 : 40) : 100]);
 
   return (
     <motion.div 
@@ -120,6 +128,7 @@ const ProjectCard = ({ project, index, progress, total }: any) => {
 };
 
 const Projects = () => {
+  const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
   
   const { scrollYProgress } = useScroll({
@@ -142,6 +151,7 @@ const Projects = () => {
                 index={i} 
                 progress={scrollYProgress} 
                 total={projects.length} 
+                isMobile={isMobile}
               />
            ))}
         </div>

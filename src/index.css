@@ -299,3 +299,14 @@ h1, h2, h3, h4 {
 .back-to-top:active {
   transform: scale(0.95);
 }
+
+@media (max-width: 768px) {
+  .back-to-top {
+    bottom: 1rem;
+    right: 1rem;
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+    border-radius: 50%;
+  }
+}

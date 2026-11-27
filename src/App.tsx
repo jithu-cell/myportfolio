@@ -1,8 +1,12 @@
 import { useEffect, useState, Suspense, lazy } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import Lenis from 'lenis';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Hero from './components/Hero';
 import Navigation from './components/Navigation';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const About = lazy(() => import('./components/About'));
 const SkillCloud = lazy(() => import('./components/SkillCloud'));
@@ -49,23 +53,52 @@ function App() {
     });
     mo.observe(document.body, { childList: true, subtree: true });
 
-    return () => { io.disconnect(); mo.disconnect(); };
+    const ro = new ResizeObserver(() => {
+      ScrollTrigger.refresh();
+    });
+    ro.observe(document.body);
+
+    return () => { io.disconnect(); mo.disconnect(); ro.disconnect(); };
   }, []);
 
-  // Lenis smooth scroll
+  // Lenis smooth scroll — properly bridged to GSAP ScrollTrigger
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.12,
+      lerp: 0.1,
       wheelMultiplier: 1.0,
       smoothWheel: true,
       touchMultiplier: 2,
     });
 
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
+    // ── Critical: bridge Lenis virtual scroll position into GSAP ──
+    // Without this, ScrollTrigger reads raw window.scrollY which
+    // doesn't match Lenis's eased position → pins & scrubs break.
+    lenis.on('scroll', () => {
+      ScrollTrigger.update();
+    });
+
+    // Use GSAP's own ticker so Lenis and GSAP share the same rAF loop
+    const lenisRaf = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(lenisRaf);
+    gsap.ticker.lagSmoothing(0);
+
+    // ── scrollerProxy: teach ScrollTrigger how to read Lenis's position ──
+    ScrollTrigger.scrollerProxy(document.documentElement, {
+      scrollTop(value?: number) {
+        if (arguments.length && value !== undefined) {
+          lenis.scrollTo(value, { immediate: true });
+        }
+        return lenis.scroll;
+      },
+      getBoundingClientRect() {
+        return { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
+      },
+      pinType: document.documentElement.style.transform ? 'transform' : 'fixed',
+    });
+
+    // After proxy is set, refresh all ScrollTrigger instances
+    ScrollTrigger.addEventListener('refresh', () => lenis.resize());
+    ScrollTrigger.refresh();
 
     const handleAnchorClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement).closest('a');
@@ -81,6 +114,8 @@ function App() {
     document.addEventListener('click', handleAnchorClick);
 
     return () => {
+      gsap.ticker.remove(lenisRaf);
+      ScrollTrigger.clearScrollMemory();
       lenis.destroy();
       document.removeEventListener('click', handleAnchorClick);
     };

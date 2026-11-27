@@ -25,7 +25,7 @@ const ScrambleText = ({ text }: { text: string }) => {
     }, 30);
   };
   
-  return <span onMouseEnter={scramble} className="scramble-span">{displayText}</span>;
+  return <span onMouseEnter={scramble} onClick={scramble} className="scramble-span">{displayText}</span>;
 };
 
 // --- Award-Winning WebGL Background ---
@@ -181,12 +181,15 @@ const Hero = () => {
   useLayoutEffect(() => {
     if (showLoader) return;
     
+    // Phones scroll with the thumb, so a shorter pin keeps the flow moving
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
+
     let ctx = gsap.context(() => {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: scrollRef.current,
           start: "top top",
-          end: "+=300%", // 3 viewports of scrolling
+          end: isMobile ? "+=160%" : "+=300%", // viewports of scrolling
           scrub: 1,
           pin: true,
           anticipatePin: 1,
@@ -201,7 +204,7 @@ const Hero = () => {
         xPercent: -50,
         yPercent: -50,
         scale: 0.75,
-        y: 100,
+        y: isMobile ? 60 : 100,
         clipPath: "inset(0% 50% 0% 50%)",
         opacity: 0
       });

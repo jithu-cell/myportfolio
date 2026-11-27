@@ -155,11 +155,67 @@
 }
 
 @media (max-width: 768px) {
-  .tunnel-cards-container {
-    height: 70vh;
+  .tunnel-section {
+    height: 320vh; /* a little less thumb-travel per project on phones */
   }
-  
+
+  .tunnel-sticky-view {
+    height: 100svh;
+    padding-top: 6rem; /* clear the nav + WORK. title, then center the card in what's left */
+  }
+
+  .tunnel-section-title {
+    top: 5.25rem;
+    left: 1.25rem;
+    font-size: 3rem;
+  }
+
+  .tunnel-cards-container {
+    width: calc(100% - 2.5rem);
+    height: min(calc(100svh - 9rem), 500px);
+    max-height: none;
+  }
+
   .tunnel-card {
-    padding: 2rem;
+    padding: 1.5rem;
+    gap: 1rem;
+    justify-content: flex-start;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .tunnel-num {
+    font-size: 1rem;
+  }
+
+  .tunnel-title {
+    font-size: 1.6rem;
+  }
+
+  .tunnel-body {
+    gap: 1rem;
+  }
+
+  .tunnel-desc {
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .tunnel-tech {
+    gap: 0.5rem;
+  }
+
+  .tech-badge {
+    font-size: 0.65rem;
+    padding: 0.35rem 0.75rem;
+  }
+
+  .tunnel-links {
+    margin-top: 0.25rem;
+  }
+
+  .tunnel-btn {
+    flex: 1;
+    padding: 0.8rem 1rem;
   }
 }

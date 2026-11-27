@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence, useMotionValue, useAnimationFrame } from 'framer-motion';
 import { FaAws, FaDocker, FaPython, FaGithub, FaLinux, FaUbuntu, FaNetworkWired, FaMicrosoft, FaTerminal, FaGoogle } from 'react-icons/fa';
 import { SiKubernetes, SiTerraform, SiJenkins, SiGrafana } from 'react-icons/si';
+import { useIsMobile } from '../hooks/useIsMobile';
 import './SkillCloud.css';
 
 const skills = [
@@ -75,6 +76,7 @@ const SkillCloud = () => {
   const [activeCaption, setActiveCaption] = useState<string | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
   
   const mouseX = useRef(-1000);
   const mouseY = useRef(-1000);
@@ -92,6 +94,14 @@ const SkillCloud = () => {
       initialized.current = true;
     }
   }, []);
+
+  // Orbs re-mount when switching back from the mobile grid, so re-seed their positions
+  useEffect(() => {
+    if (isMobile) {
+      orbsRef.current = [];
+      initialized.current = false;
+    }
+  }, [isMobile]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!containerRef.current) return;
@@ -190,25 +200,50 @@ const SkillCloud = () => {
       </h2>
       <div className="skills-layout">
         <div className="skills-body">
-          <div 
-            className="skills-canvas reveal-child" 
-            ref={containerRef}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            style={{ transitionDelay: '0.2s' }}
-          >
-            {skills.map((skill, idx) => (
-              <Orb 
-                key={skill.name} 
-                skill={skill} 
-                index={idx}
-                registerOrb={registerOrb}
-                isHovered={hoveredIndex === idx}
-                onHoverStart={() => { setHoveredIndex(idx); setActiveCaption(skill.caption); }}
-                onHoverEnd={() => { setHoveredIndex(null); setActiveCaption(null); }}
-              />
-            ))}
-          </div>
+          {isMobile ? (
+            <div className="skills-grid reveal-child" style={{ transitionDelay: '0.2s' }}>
+              {skills.map((skill, idx) => {
+                const Icon = skill.icon;
+                const active = hoveredIndex === idx;
+                return (
+                  <button
+                    key={skill.name}
+                    type="button"
+                    className={`skill-chip ${active ? 'is-active' : ''}`}
+                    style={active ? { borderColor: skill.color } : undefined}
+                    aria-pressed={active}
+                    onClick={() => {
+                      setHoveredIndex(active ? null : idx);
+                      setActiveCaption(active ? null : skill.caption);
+                    }}
+                  >
+                    <Icon size={26} style={{ color: active ? skill.color : 'var(--muted-fg)' }} />
+                    <span>{skill.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div 
+              className="skills-canvas reveal-child" 
+              ref={containerRef}
+              onMouseMove={handleMouseMove}
+              onMouseLeave={handleMouseLeave}
+              style={{ transitionDelay: '0.2s' }}
+            >
+              {skills.map((skill, idx) => (
+                <Orb 
+                  key={skill.name} 
+                  skill={skill} 
+                  index={idx}
+                  registerOrb={registerOrb}
+                  isHovered={hoveredIndex === idx}
+                  onHoverStart={() => { setHoveredIndex(idx); setActiveCaption(skill.caption); }}
+                  onHoverEnd={() => { setHoveredIndex(null); setActiveCaption(null); }}
+                />
+              ))}
+            </div>
+          )}
 
           <div className="skill-readout reveal-child" style={{ transitionDelay: '0.35s' }}>
             <AnimatePresence mode="wait">
@@ -216,7 +251,7 @@ const SkillCloud = () => {
                 {activeCaption ? (
                   <LetterReveal text={activeCaption} />
                 ) : (
-                  'HOVER OVER A FLOATING SKILL TO ANALYZE.'
+                  isMobile ? 'TAP A SKILL TO ANALYZE.' : 'HOVER OVER A FLOATING SKILL TO ANALYZE.'
                 )}
               </motion.div>
             </AnimatePresence>
