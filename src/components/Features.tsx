@@ -20,6 +20,16 @@ const features = [
     title: 'PERFORMANCE OPTIMIZATION',
     desc: 'Fine-tuning resources and resolving bottlenecks to ensure lightning-fast response times and optimal resource utilization.',
     number: '04'
+  },
+  {
+    title: 'ERP/CRM SUPPORT & TROUBLESHOOTING',
+    desc: 'Resolving functional and integration issues across ERP/CRM applications, documenting bugs, coordinating with developers, and validating fixes before deployment.',
+    number: '05'
+  },
+  {
+    title: 'BUSINESS ANALYSIS & PRODUCT IMPROVEMENT',
+    desc: 'Analyzing customer requirements, feedback, and recurring issues to recommend workflow enhancements and turn business needs into practical product solutions.',
+    number: '06'
   }
 ];
 

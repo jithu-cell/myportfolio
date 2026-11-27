@@ -8,7 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 /* ── Tunables ─────────────────────────────────────────────── */
 const FLOOR_PAD = 14; // minimum gap between the floor line and the section bottom
-const MIN_ROW_CARD = 220; // narrower than this and four-in-a-row gets cramped → use a 2 × 2 grid
+const MIN_ROW_CARD = 220; // narrower than this and a wide row gets cramped → fall back to two columns
 const FLOOR_BIAS = 0.6; // where the cards' floor sits in the free space under the heading (0 top … 1 bottom)
 const PLAY_SHARE = 0.85; // the drop plays over the first 85% of the pin; the row then holds
 const SLICE = 0.34; // share of the drop timeline each card's own animation spans
@@ -98,8 +98,8 @@ interface Slot {
  * Scroll-driven card drop for the Services section.
  *
  * The section pins while you scroll. Each card fades in just below the heading, falls with a slight
- * tilt, lands with a small bounce and straightens into a tidy layout: one aligned row on wide
- * screens, a 2 × 2 grid on narrow ones. Scrolling back reverses it. Clicking a landed card opens its
+ * tilt, lands with a small bounce and straightens into a tidy grid aligned to the heading: rows
+ * of 4 (or 3 when there are more than four cards) on wide screens, two columns on narrow ones. Scrolling back reverses it. Clicking a landed card opens its
  * full-screen overlay.
  *
  * - Only `transform`/`opacity` are written per card; one <canvas> draws the wireframe overlay.
@@ -172,9 +172,12 @@ export function useGravitySandbox(refs: Refs, options: Options): MutableRefObjec
       const colW = W - left * 2;
       const gap = clamp(colW * 0.018, 12, 22);
 
-      const rowW = (colW - gap * 3) / 4;
-      const cols = rowW >= MIN_ROW_CARD ? 4 : 2;
-      const w = Math.round(cols === 4 ? Math.min(rowW, 320) : Math.min((colW - gap) / 2, 300));
+      // Wide screens: up to 4 cards → one row of 4; more → rows of 3 (6 cards = 3 × 2).
+      // Narrow screens fall back to two columns.
+      const wideCols = cards.length <= 4 ? 4 : 3;
+      const wideW = (colW - gap * (wideCols - 1)) / wideCols;
+      const cols = wideW >= MIN_ROW_CARD ? wideCols : 2;
+      const w = Math.round(cols === wideCols ? Math.min(wideW, 320) : Math.min((colW - gap) / 2, 300));
       const h = Math.round(w * ASPECT);
       dims = { w, h };
 
@@ -331,7 +334,8 @@ export function useGravitySandbox(refs: Refs, options: Options): MutableRefObjec
       trigger = ScrollTrigger.create({
         trigger: section,
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * (W < 640 ? 1.2 : 1.5))}`,
+        // a little more scroll when there are more cards, so each drop keeps the same pace
+        end: () => `+=${Math.round(window.innerHeight * (W < 640 ? 1.2 : 1.5) * Math.max(1, (cards.length / 4) * 0.8))}`,
         pin: true,
         anticipatePin: 1,
         refreshPriority: -1, // measure after the hero's pin above it

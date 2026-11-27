@@ -74,6 +74,33 @@ const DIAGRAMS: Record<string, Diagram> = {
     ],
     edges: [['build', 'registry'], ['registry', 'k8s'], ['k8s', 'pod1'], ['k8s', 'pod2'], ['k8s', 'pod3']],
   },
+
+  /* 05 — Support ticket lifecycle */
+  '05': {
+    alt: 'Support loop: an issue is reported, troubleshot, documented as a bug, fixed by developers, validated, then confirmed with the customer',
+    nodes: [
+      { id: 'report', label: 'Issue Raised', sub: 'ERP / CRM user', x: 100, y: 80, detail: 'A user hits a functional problem or gets stuck in a business workflow inside the ERP/CRM application.' },
+      { id: 'triage', label: 'Troubleshoot', sub: 'Functional check', x: 360, y: 80, detail: 'The issue is reproduced and checked against the expected workflow to find out whether it is usage, data or a defect.' },
+      { id: 'document', label: 'Document Bug', sub: 'Analyse & log', x: 620, y: 80, detail: 'Real defects are documented and analysed with clear steps, so developers can act on them straight away.' },
+      { id: 'dev', label: 'Developer Fix', sub: 'Coordinated', x: 620, y: 240, detail: 'Fixes are coordinated with the development team, keeping the customer informed along the way.' },
+      { id: 'validate', label: 'Validate', sub: 'Before release', x: 360, y: 240, detail: 'Fixes, features and integrations are tested and validated before they are deployed.' },
+      { id: 'confirm', label: 'Customer OK', sub: 'Confirmation', x: 100, y: 240, detail: 'The customer confirms the resolution, and what was learned feeds back into better support.' },
+    ],
+    edges: [['report', 'triage'], ['triage', 'document'], ['document', 'dev'], ['dev', 'validate'], ['validate', 'confirm'], ['confirm', 'report']],
+  },
+
+  /* 06 — Requirements to product improvement */
+  '06': {
+    alt: 'Analysis flow: customer needs are analysed alongside feedback and with the development team, producing product and workflow improvements',
+    nodes: [
+      { id: 'needs', label: 'Customer Needs', sub: 'Requirements', x: 80, y: 160, detail: 'It starts with understanding what customers need and how their business processes actually run.' },
+      { id: 'analysis', label: 'Analysis', sub: 'Process & gaps', x: 260, y: 160, detail: 'Requirements and processes are analysed to find gaps, solutions and improvement opportunities.' },
+      { id: 'feedback', label: 'Feedback', sub: 'Recurring issues', x: 450, y: 70, detail: 'Customer feedback and recurring issues show where the product and its workflows can do better.' },
+      { id: 'team', label: 'Dev Team', sub: 'Solution design', x: 450, y: 250, detail: 'Working with customers and developers turns business requirements into practical product solutions.' },
+      { id: 'improve', label: 'Improvement', sub: 'Product & workflow', x: 640, y: 160, detail: 'The result: product improvements and workflow enhancements that solve real business problems.' },
+    ],
+    edges: [['needs', 'analysis'], ['analysis', 'feedback'], ['analysis', 'team'], ['feedback', 'improve'], ['team', 'improve']],
+  },
 };
 
 interface Props {

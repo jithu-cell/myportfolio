@@ -1,4 +1,4 @@
-import { Cpu, Server, Zap, Layers } from 'lucide-react';
+import { Cpu, Server, Zap, Layers, Headset, TrendingUp } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface ServiceItem {
@@ -45,5 +45,21 @@ export const SERVICES: ServiceItem[] = [
     glow: '#60A5FA',
     description:
       'Containerize applications using Docker and deploy them with Kubernetes to ensure scalability, portability, high availability, and efficient resource utilization. Secure, isolated execution environments across any cloud provider.',
+  },
+  {
+    index: '05',
+    title: 'ERP/CRM SUPPORT',
+    Icon: Headset,
+    glow: '#A78BFA',
+    description:
+      'End-to-end support for ERP/CRM users: troubleshooting functional issues, documenting and analysing bugs, coordinating fixes with developers, and testing fixes, features and integrations before they reach the customer.',
+  },
+  {
+    index: '06',
+    title: 'BUSINESS ANALYSIS',
+    Icon: TrendingUp,
+    glow: '#34D399',
+    description:
+      'Understanding customer requirements, business processes and feedback, then working with customers and development teams to turn them into practical product solutions and workflow enhancements.',
   },
 ];

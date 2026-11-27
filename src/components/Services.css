@@ -1,7 +1,7 @@
 /* =============================================================
    SERVICES — Scroll-driven card drop
-   Cards are absolutely-positioned divs that fall into a tidy row
-   (2 × 2 on phones) as you scroll (only `transform`/`opacity`
+   Cards are absolutely-positioned divs that fall into a tidy grid
+   (two columns on phones) as you scroll (only `transform`/`opacity`
    change per frame). One canvas draws the wireframe overlay.
    ============================================================= */
 

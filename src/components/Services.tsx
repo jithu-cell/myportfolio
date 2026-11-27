@@ -11,9 +11,9 @@ const WIRE = SERVICES.map((s) => (s.solid ? '#000000' : s.glow));
 /**
  * SERVICES — scroll-driven card drop.
  *
- * DOM stays flat: one section → one arena → the heading, four absolutely-positioned cards and one canvas.
- * The section pins while you scroll; `useGravitySandbox` drops the cards one by one into a tidy row
- * (2 × 2 on phones) in step with the scroll. React only renders and owns the full-screen overlay.
+ * DOM stays flat: one section → one arena → the heading, absolutely-positioned cards and one canvas.
+ * The section pins while you scroll; `useGravitySandbox` drops the cards one by one into a tidy grid
+ * (two columns on phones) in step with the scroll. React only renders and owns the full-screen overlay.
  */
 const Services = () => {
   const sectionRef = useRef<HTMLElement>(null);
