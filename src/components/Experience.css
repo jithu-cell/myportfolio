@@ -381,6 +381,30 @@
   }
 }
 
+/* Responsibilities: an en-dash list, set like a printed CV */
+.story-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.story-points li {
+  position: relative;
+  padding-left: 1.4rem;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.story-points li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--olive);
+}
+
 /* Certificates as a classic dotted-leader index */
 .story-certs {
   list-style: none;

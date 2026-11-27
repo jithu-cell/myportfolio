@@ -8,6 +8,19 @@ const RESUME_URL = 'https://drive.google.com/file/d/1PBT472y8O0wqa9U3V9Sqlkro8_B
 const chapters = [
   {
     numeral: 'I',
+    kind: 'Experience · Kannur',
+    role: 'Technical Support Executive',
+    company: 'Progbiz Private Limited',
+    date: 'Jul 2026 — Present',
+    points: [
+      'Provide ERP/CRM application support, troubleshooting functional issues and assisting users with business workflows.',
+      'Identify, document, and analyze bugs and functional issues, coordinating with developers for resolution.',
+      'Test and validate bug fixes, features, and integrations before deployment and customer confirmation.',
+      'Collaborate with customers and development teams to translate business requirements into practical product solutions.',
+    ],
+  },
+  {
+    numeral: 'II',
     kind: 'Experience',
     role: 'Cloud Intern',
     company: 'Febno Technologies',
@@ -17,7 +30,7 @@ const chapters = [
     ],
   },
   {
-    numeral: 'II',
+    numeral: 'III',
     kind: 'Training',
     role: 'Skill Diploma in Cloud Computing',
     company: 'Techno Dot Academy of R&D&I',
@@ -27,7 +40,7 @@ const chapters = [
     ],
   },
   {
-    numeral: 'III',
+    numeral: 'IV',
     kind: 'Education',
     role: 'Bachelor of Computer Applications',
     company: 'Bengaluru City University',
@@ -37,7 +50,7 @@ const chapters = [
     ],
   },
   {
-    numeral: 'IV',
+    numeral: 'V',
     kind: 'Certifications',
     role: 'Certifications',
     company: 'Infosec & Forage',
@@ -165,7 +178,7 @@ const Experience = ({ onClose }: ExperienceProps) => {
           <section className="story-chapters" aria-label="Career chapters">
             <motion.div className="story-section-head" {...rise()}>
               <h2>The Chapters</h2>
-              <span>{chapters.length} entries · 2022 — 2026</span>
+              <span>{chapters.length} entries · 2022 — Present</span>
             </motion.div>
             <motion.div className="story-rule" {...rule()} />
 
@@ -185,6 +198,11 @@ const Experience = ({ onClose }: ExperienceProps) => {
 
                   <div className="story-entry__body">
                     {c.notes?.map((n) => <p key={n}>{n}</p>)}
+                    {c.points && (
+                      <ul className="story-points">
+                        {c.points.map((pt) => <li key={pt}>{pt}</li>)}
+                      </ul>
+                    )}
                     {c.list && (
                       <ul className="story-certs">
                         {c.list.map((item) => (
