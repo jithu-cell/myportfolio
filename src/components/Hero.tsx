@@ -267,7 +267,7 @@ const Hero = () => {
                 JITHU SAJI
               </span>
               <span className="huge-text stroke-text split-right" ref={textCloudRef}>
-                CLOUD + DEVOPS
+                CLOUD +{' '}<br className="hero-mobile-br" />TECHNICAL SUPPORT
               </span>
               <span className="huge-text fill-text split-left text-lime" ref={textEngineerRef}>
                 ENGINEER
@@ -282,7 +282,7 @@ const Hero = () => {
             />
 
             <div className="hero-subtitle" ref={subtitleRef}>
-              I'm a DevOps & Cloud Engineer passionate about <ScrambleText text="AUTOMATION" />.
+              I'm a Cloud & Technical Support Engineer passionate about <ScrambleText text="AUTOMATION" />.
             </div>
             
           </div>

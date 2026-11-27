@@ -61,7 +61,16 @@
   letter-spacing: -0.05em;
   mix-blend-mode: difference;
 }
-.stroke-text { color: transparent; -webkit-text-stroke: 2px #f4f4f5; }
+/* The outlined line is long ("CLOUD + TECHNICAL SUPPORT"), so it runs smaller and wider than the
+   solid lines: sized to span ~88% of the screen. */
+.stroke-text {
+  color: transparent;
+  -webkit-text-stroke: 2px #f4f4f5;
+  font-size: clamp(1.6rem, 6.1vw, 7.3rem);
+  text-align: center;
+  margin: 0.12em 0;
+}
+.hero-mobile-br { display: none; }
 .fill-text { color: #f4f4f5; }
 .text-lime { color: #DFFF00; }
 .split-left { will-change: transform; display: inline-block; }
@@ -101,8 +110,6 @@
   font-weight: 700;
   cursor: text;
   display: inline-block;
-  min-width: 110px;
-  text-align: left;
 }
 
 /* ---- Preserved Loader Styles ---- */
@@ -169,7 +176,9 @@
   .hero-massive-text { gap: 0.4rem; }
   /* Sized so the widest line ("CLOUD + DEVOPS") fits a phone screen */
   .huge-text { font-size: 15vw; }
-  .stroke-text { font-size: 10.5vw; -webkit-text-stroke: 1.5px #f4f4f5; }
+  /* Phones: break into "CLOUD +" / "TECHNICAL SUPPORT", sized so the longer half fits */
+  .stroke-text { font-size: 8.6vw; line-height: 0.95; -webkit-text-stroke: 1.2px #f4f4f5; }
+  .hero-mobile-br { display: inline; }
   .split-right { margin-left: 0; }
   .hero-elegant-photo {
     width: min(300px, 72vw);

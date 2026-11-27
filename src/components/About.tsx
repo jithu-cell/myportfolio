@@ -23,7 +23,7 @@ const About = () => {
         <div className="about-body">
           <h3 className="about-subheading reveal-child" style={{ transitionDelay: '0.15s' }}>
             CLOUD ENGINEER<span className="accent-dot">.</span><br />
-            DEVOPS SPECIALIST<span className="accent-dot">.</span>
+            TECHNICAL SUPPORT SPECIALIST<span className="accent-dot">.</span>
           </h3>
 
           <p className="about-desc reveal-child" style={{ transitionDelay: '0.25s' }}>
