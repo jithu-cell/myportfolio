@@ -32,8 +32,11 @@ const About = () => {
           <p className="about-desc reveal-child" style={{ transitionDelay: '0.3s' }}>
             My technical expertise includes Linux administration, Docker, Kubernetes, Python, cloud networking, and CI/CD automation. I am committed to continuous learning and enjoy solving complex technical challenges.
           </p>
+          <p className="about-desc reveal-child" style={{ transitionDelay: '0.35s' }}>
+            As a Technical Support Executive at Progbiz, I support ERP/CRM users through functional issues and business workflows, analyze and document bugs with the development team, and validate fixes before release, turning customer needs and feedback into practical product improvements.
+          </p>
 
-          <div className="about-actions reveal-child" style={{ transitionDelay: '0.4s' }}>
+          <div className="about-actions reveal-child" style={{ transitionDelay: '0.45s' }}>
             <button className="animated-button" onClick={() => setIsStoryOpen(true)}>
               <svg xmlns="http://www.w3.org/2000/svg" className="arr-2" viewBox="0 0 24 24">
                 <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path>
